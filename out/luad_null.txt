@@ -1,0 +1,26 @@
+LUAD null tests (permutation, not rank tests)
+
+PART A. Is UXS1 selective in LUAD beyond chance?
+  53 LUAD lines, 1125 others, 17916 genes
+  UXS1 delta -0.3487 (0.0th percentile of all genes)
+  best-by-chance over all genes: median -0.2328, most extreme -0.5301
+  family-wise p = 0.0675
+  shuffles where the best gene was at least as selective as UXS1: 135
+
+PART B. Is UGDH special, or just the best of many?
+  51 LUAD lines, 602 genes (panel plus UGDH)
+  UGDH rho -0.591  rank 1 of 602
+  genes with rho at least as negative: 1
+    UGDH       -0.591
+    RAB15      -0.370
+    PLEKHG3    -0.353
+    ADH6       -0.349
+    TYW1B      -0.336
+    RFPL3      -0.335
+  permutation p (dependency shuffled, 20000 draws): < 5.0e-05
+  Bonferroni over 602 genes: p < 0.030
+
+How to read it:
+  Part A answers whether the lineage difference is bigger than the best
+  gene that a shuffled split produces. Part B answers whether UGDH is
+  special among genes, which is different from being correlated.

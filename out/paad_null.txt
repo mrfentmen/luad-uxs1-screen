@@ -1,0 +1,41 @@
+
+candidates tested: 58; with family-wise p < 0.05: 0
+  DOCK5      delta -0.3798  p_fw 0.070  p_gene 0.000
+  ARHGEF7    delta -0.3045  p_fw 0.225  p_gene 0.000
+  VPS4A      delta -0.2775  p_fw 0.336  p_gene 0.000
+  RAF1       delta -0.2659  p_fw 0.385  p_gene 0.000
+  FLII       delta -0.2219  p_fw 0.679  p_gene 0.000
+  CTNNB1     delta -0.2219  p_fw 0.679  p_gene 0.000
+  GRK2       delta -0.2022  p_fw 0.832  p_gene 0.000
+  VPS4B      delta -0.2012  p_fw 0.841  p_gene 0.000
+  BCAR1      delta -0.1997  p_fw 0.853  p_gene 0.000
+  ACOX1      delta -0.1956  p_fw 0.884  p_gene 0.000
+PAAD selectivity null test (permutation, not a rank test)
+
+lines: 45 PAAD, 1133 others; genes ACOX1
+shuffles: 2000, seed 13
+
+DOCK5 observed delta -0.3798 (0.0th percentile)
+DOCK5 alone under shuffling: p 0.0000
+family-wise p (best of all ACOX1 genes per shuffle): 0.0700
+
+null distribution of the best gene per shuffle:
+  mean -0.2630  median -0.2470  5th pct -0.4009  min -0.6468
+
+top 10 genes in the real data:
+  KRAS       -1.3277
+  UROD       -0.4976
+  SNRPD3     -0.4743
+  MYC        -0.4255
+  RAB10      -0.4212
+  CRKL       -0.4005
+  DOCK5      -0.3798
+  CCND1      -0.3778
+  EFR3A      -0.3529
+  PPP2CA     -0.3519
+
+How to read it:
+  The single-gene p is not the right number, because DOCK5 was picked as
+  the most extreme of 17,916 genes. The family-wise p is the one that
+  accounts for that selection. If it is large, DOCK5 is the luckiest gene
+  in a screen that produces a luckiest gene every time it runs.
