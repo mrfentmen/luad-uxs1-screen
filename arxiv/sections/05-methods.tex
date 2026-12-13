@@ -1,0 +1,35 @@
+\section{Methods}
+
+\subsection{Structures and receptor preparation}
+
+2B69 (1.21 \AA{}, UXS1 wild type with NAD and two UDP molecules) was the primary receptor. The catalytic mutants 4LK3 and 4M55 were rejected: a mutated active site cannot score wild-type ligands. 4GLL was used early for the substrate site and abandoned after the deposited coordinates showed the pocket open and unformed.
+
+Receptor preparation used PDBFixer with \texttt{missingResidues = \{\}} --- heavy atoms rebuilt only, no loops invented where the crystal is silent --- followed by hydrogen addition with amber14SB.
+
+\subsection{Docking}
+
+AutoDock Vina, exhaustiveness 8, seed fixed. Box definitions: 15 \AA{} cube (original), 18 \AA{} cube, and a box derived from the crystallographic ligand extents (centre 50.48, 21.14, 23.36; size 19.5 $\times$ 16.2 $\times$ 16.8). Ligands were prepared with RDKit and Meeko.
+
+\subsection{MM/GBSA}
+
+Single-trajectory MM/GBSA in OpenMM 8.3.1 with amber14SB, OBC2 implicit solvent and OpenFF 2.1.0 for ligands. The complex is minimised (600 steps), then E(complex), E(protein) and E(ligand) are evaluated at the same minimised coordinates, so no spurious strain term enters. No entropy term is included and ligand atoms carry default OBC2 radii, so only the ordering is interpretable --- and, as pass 8c shows, only within a charge class.
+
+\subsection{Geometric footprint}
+
+Heavy atoms only; a residue is a contact if any of its heavy atoms is within 4.5 \AA{} of any ligand heavy atom. Clash metric: protein-ligand heavy-atom pairs closer than 3.0 \AA{}.
+
+\subsection{DepMap analysis}
+
+DepMap 24Q4 public files from figshare. The 429 MB gene-effect matrix and the 507 MB expression matrix are streamed in a single pass each and never stored. LUAD is \texttt{OncotreeCode == "LUAD"} (91 models). Correlations are Spearman with 20,000-shuffle permutation p-values. The null panel samples 600 genes with a fixed seed.
+
+\subsection{Survival analysis}
+
+TCGA LUAD PanCancer Atlas via the cBioPortal public REST API. Kaplan-Meier with a two-group log-rank test; Cox proportional hazards with Breslow ties fitted by Newton-Raphson with step halving, standard errors from the information matrix at the solution. Stage was collapsed to I/II versus III/IV; complete cases only.
+
+\subsection{Proteomics}
+
+CPTAC LUAD (Cell 2020) protein quantification via cBioPortal, \texttt{luad\_cptac\_2020\_protein\_quantification} (log2). mRNA from the same study for comparison. The phosphoproteome is not addressable by gene through the molecular-data fetch endpoint, but it is addressable per site through \texttt{generic-assay-meta} and \texttt{generic-assay-data}; that is how p-UGDH(S476) was read in §2.8. Sites are identified by stable id (here \texttt{NP\_003350.1\_1\_1\_476\_476}).
+
+\subsection{Structural alerts}
+
+RDKit \texttt{FilterCatalog} with the PAINS, Brenk and NIH catalogs, plus the standard descriptor set.

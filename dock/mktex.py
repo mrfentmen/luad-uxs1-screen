@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Convert MANUSCRIPT.md into a LaTeX file arXiv can build.
+"""Convert MANUSCRIPT.md into LaTeX arXiv can build, one file per section.
 
 arXiv rejects PDF-only uploads in most categories, and the manuscript is Markdown
 rendered by Chrome. This converts the Markdown subset the manuscript uses into
-`article` LaTeX: sections, paragraphs, bold/italic/code, pipe tables, figures,
-lists and quotes. It copies the figures next to the .tex.
+`article` LaTeX and writes a file per `##` heading under `arxiv/sections/`, so a
+reviewer can edit one section without scrolling through 370 lines and a diff shows
+which section changed.
 
-It is not a general Markdown converter and does not try to be. Anything it does
-not recognise becomes a paragraph, so a mistake appears in the PDF rather than
-disappearing.
+Not a general Markdown converter. Anything unrecognised becomes a paragraph, so a
+mistake appears in the PDF rather than disappearing.
 
-    python3 mktex.py            # write arxiv/luad-uxs1-screen.tex + figures/
-    tectonic arxiv/luad-uxs1-screen.tex
+    python3 mktex.py
+    tools/tectonic -X compile arxiv/luad-uxs1-screen.tex
 """
 import os
 import re
@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 SRC = os.path.join(ROOT, "MANUSCRIPT.md")
 OUTDIR = os.path.join(ROOT, "arxiv")
+SECTIONS = os.path.join(OUTDIR, "sections")
 TEX = os.path.join(OUTDIR, "luad-uxs1-screen.tex")
 FIGSRC = os.path.join(ROOT, "figures")
 FIGDST = os.path.join(OUTDIR, "figures")
@@ -63,19 +64,20 @@ def strip_number(heading):
     return re.sub(r"^\d+(?:\.\d+)*\.?\s+", "", heading).strip()
 
 
+def slugify(heading):
+    s = re.sub(r"[^a-z0-9]+", "-", strip_number(heading).lower()).strip("-")
+    return (s[:28].rstrip("-") or "section")
+
+
 def parse_table(lines):
     rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in lines]
     sep = rows[1]
     head, body = rows[0], rows[2:]
     if len(head) == 2:
-        # Two-column tables are the long-path ones (files, purposes). Fixed-width
-        # columns let them wrap instead of running 64pt into the margin.
         spec = r"p{0.44\linewidth}p{0.46\linewidth}"
         size = r"\footnotesize"
     else:
-        spec = ""
-        for c in sep:
-            spec += "r" if c.endswith(":") else "l"
+        spec = "".join("r" if c.endswith(":") else "l" for c in sep)
         size = r"\small" if len(head) < 5 else r"\footnotesize"
     out = [r"\begin{center}" + size, r"\begin{tabular}{" + spec + "}", r"\hline",
            " & ".join(inline(c) for c in head) + r" \\", r"\hline"]
@@ -103,12 +105,15 @@ def author():
 
 
 def convert(md):
+    """Return (title, [(filename, [latex lines])])."""
     lines = md.splitlines()
-    out, i = [], 0
     title = "Manuscript"
+    sections = [{"slug": "00-frontmatter", "lines": []}]
+    i = 0
     while i < len(lines):
         s = lines[i].rstrip()
         st = s.strip()
+        out = sections[-1]["lines"]
 
         if not st:
             i += 1
@@ -119,18 +124,14 @@ def convert(md):
             i += 1
             continue
 
-        if st.startswith("### "):
-            out.append(r"\subsection{" + inline(strip_number(st[4:])) + "}")
-            i += 1
-            continue
         if st.startswith("## "):
             name = strip_number(st[3:])
-            # Abstract stays unnumbered, so section numbers in the LaTeX build match
-            # the numbers the text cites (Results is 2, Corrections is 7).
-            if name.lower() == "abstract":
-                out.append(r"\section*{Abstract}")
-            else:
-                out.append(r"\section{" + inline(name) + "}")
+            sections.append({"slug": slugify(st[3:]), "lines": [], "name": name})
+            i += 1
+            continue
+
+        if st.startswith("### "):
+            out.append(r"\subsection{" + inline(strip_number(st[4:])) + "}")
             i += 1
             continue
 
@@ -144,9 +145,8 @@ def convert(md):
 
         m_img = re.match(r"!\[(.*?)\]\((.+?)\)$", st)
         if m_img:
-            path = m_img.group(2)
             out.append(r"\begin{figure}[H]\centering")
-            out.append(r"\includegraphics[width=0.92\linewidth]{" + path + "}")
+            out.append(r"\includegraphics[width=0.92\linewidth]{" + m_img.group(2) + "}")
             out.append(r"\end{figure}")
             i += 1
             continue
@@ -199,24 +199,47 @@ def convert(md):
             buf.append(nxt)
             i += 1
         text = " ".join(buf)
-        if text.startswith("**Figure"):
-            out.append(r"{\small " + inline(text) + "}")
-        else:
-            out.append(inline(text))
+        out.append(r"{\small " + inline(text) + "}" if text.startswith("**Figure")
+                   else inline(text))
 
-    return title, out
+    files = []
+    for idx, sec in enumerate(sections):
+        body = sec["lines"]
+        if idx == 0:
+            # The opening note lives in the front matter, before any section.
+            pass
+        else:
+            name = sec.get("name", "")
+            head = (r"\section*{Abstract}" if name.lower() == "abstract"
+                    else r"\section{" + inline(name) + "}")
+            body = [head] + body
+        slug = sec["slug"] if idx else "00-frontmatter"
+        files.append((f"{idx:02d}-{slug}" if idx else "00-frontmatter", body))
+    return title, files
 
 
 def main():
     md = open(SRC, encoding="utf-8").read()
-    title, body = convert(md)
+    title, files = convert(md)
     os.makedirs(OUTDIR, exist_ok=True)
+    os.makedirs(SECTIONS, exist_ok=True)
+
+    for f in os.listdir(SECTIONS):
+        if f.endswith(".tex"):
+            os.remove(os.path.join(SECTIONS, f))
 
     if os.path.isdir(FIGSRC):
         os.makedirs(FIGDST, exist_ok=True)
         for f in sorted(os.listdir(FIGSRC)):
             if f.lower().endswith((".png", ".jpg", ".pdf")):
                 shutil.copy2(os.path.join(FIGSRC, f), os.path.join(FIGDST, f))
+
+    inputs = []
+    for name, body in files:
+        path = os.path.join(SECTIONS, name + ".tex")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("\n\n".join(body) + "\n")
+        inputs.append(name)
 
     preamble = r"""\documentclass[11pt]{article}
 \usepackage[a4paper,margin=24mm]{geometry}
@@ -235,18 +258,17 @@ def main():
 \begin{document}
 \maketitle
 """
-    # Blank lines between blocks: LaTeX merges consecutive lines into one
-    # paragraph, which silently joined the figure captions to the text after them.
-    tex = preamble + "\n\n".join(body) + "\n\n\\end{document}\n"
+    tex = preamble + "\n".join(r"\input{sections/" + n + "}" for n in inputs) \
+        + "\n\n\\end{document}\n"
     with open(TEX, "w", encoding="utf-8") as fh:
         fh.write(tex)
-    n_sec = tex.count("\\section{")
-    n_sub = tex.count("\\subsection{")
-    n_tab = tex.count("\\begin{tabular}")
-    n_fig = tex.count("\\begin{figure}")
+
+    total = sum(open(os.path.join(SECTIONS, n + ".tex"), encoding="utf-8").read().count("\\section")
+                for n in inputs)
     print(f"wrote {TEX}")
-    print(f"  sections {n_sec}  subsections {n_sub}  tables {n_tab}  "
-          f"figures {n_fig}")
+    print(f"  section files {len(inputs)}  sections {total}  "
+          f"tables {sum(open(os.path.join(SECTIONS, n + '.tex'), encoding='utf-8').read().count(chr(92) + 'begin{tabular}') for n in inputs)}  "
+          f"figures {sum(open(os.path.join(SECTIONS, n + '.tex'), encoding='utf-8').read().count(chr(92) + 'begin{figure}') for n in inputs)}")
 
 
 if __name__ == "__main__":

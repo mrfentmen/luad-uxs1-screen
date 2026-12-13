@@ -1,5 +1,9 @@
 # arXiv submission package
 
+**Before you upload, in one line:** fill `AUTHORS.md`, run `python3 dock/mktex.py`
+and `tools/tectonic -X compile arxiv/luad-uxs1-screen.tex`, and decide whether §7
+stays. Nothing else blocks submission.
+
 What is here, how it was built, and what a human still has to do.
 
 ## Files

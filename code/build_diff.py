@@ -134,6 +134,20 @@ def main():
 
     print(f"chrome pdf: {ms_pages} pages, {ms_imgs} images, {len(msw)} distinct words")
     print(f"latex  pdf: {tex_pages} pages, {tex_imgs} images, {len(texw)} distinct words")
+
+    # Parity: the same source must produce the same number of figures, and pages
+    # within a typographic margin. A figure count that drifts means a figure was
+    # dropped; a large page gap means a layout failure, not a font difference.
+    if ms_imgs != tex_imgs:
+        print(f"FAIL figure parity: chrome {ms_imgs}, latex {tex_imgs}")
+        bad.append(("figure parity", 0.0, "image counts differ", []))
+    else:
+        print(f"figure parity: {ms_imgs} images in both")
+    if abs(ms_pages - tex_pages) > 3:
+        print(f"FAIL page parity: chrome {ms_pages}, latex {tex_pages} (>3 apart)")
+        bad.append(("page parity", 0.0, "page counts diverge", []))
+    else:
+        print(f"page parity: {ms_pages} vs {tex_pages} pages, within 3")
     print(f"source blocks checked: {checked}, sentences: {sent_checked}")
     print(f"below {THRESHOLD:.0%} coverage: {len(bad)}")
     for name, cov, preview, missing in bad:

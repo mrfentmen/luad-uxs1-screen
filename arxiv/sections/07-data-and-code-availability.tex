@@ -1,0 +1,29 @@
+\section{Data and code availability}
+
+All code and intermediate data are in this repository. The analysis is reproducible from public sources with no credentials:
+
+\begin{center}\footnotesize
+\begin{tabular}{p{0.44\linewidth}p{0.46\linewidth}}
+\hline
+file & purpose \\
+\hline
+\texttt{dock/diagnose.py}, \texttt{dock/diag\_report.txt} & noise floor, size bias \\
+\texttt{dock/rescore.py}, \texttt{dock/udp\_screen.py}, \texttt{dock/final\_box.py} & the screens \\
+\texttt{dock/decoys.py}, \texttt{dock/decoy\_results.csv} & 36 property-matched decoys \\
+\texttt{dock/mmgbsa.py}, \texttt{dock/mmgbsa\_udp\_site.csv} & single-site MM/GBSA \\
+\texttt{dock/np\_library.py}, \texttt{dock/np\_screen.py}, \texttt{dock/library\_compare.py} & library arms \\
+\texttt{dock/contacts.py}, \texttt{dock/footprint.py}, \texttt{dock/footprint.csv} & where the poses are \\
+\texttt{dock/chem\_alerts.py}, \texttt{dock/chem\_alerts.txt} & PAINS/Brenk/NIH \\
+\texttt{dock/depmap\_strip.py}, \texttt{dock/depmap\_audit.py} & DepMap dependency audit \\
+\texttt{dock/depmap\_expr.py}, \texttt{dock/depmap\_biomarker.py} & UGDH biomarker \\
+\texttt{dock/depmap\_null.py}, \texttt{dock/depmap\_null\_audit.py} & 593-gene null panel \\
+\texttt{dock/tcga\_fetch.py}, \texttt{dock/tcga\_survival.py} & TCGA survival \\
+\texttt{dock/cptac\_protein.py} & protein-level check \\
+\texttt{dock/cptac\_phospho.py} & p-UGDH(S476) \\
+\texttt{dock/mkfig.py}, \texttt{dock/mkhtml.py} & the figures and this document \\
+\texttt{code/selective\_deps.py} & the dependency screen, any lineage \\
+\hline
+\end{tabular}
+\end{center}
+
+Supporting documents: \texttt{RESULTS-DOCKING.md} (nine passes, chronological, including every retraction), \texttt{EVIDENCE-AUDIT.md} (target and literature audit), \texttt{ASSAY-BRIEF.md} (the plate), \texttt{FEP-PLAN.md} (the free-energy calculation), \texttt{OUTREACH.md} (the letters).

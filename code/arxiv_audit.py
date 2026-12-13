@@ -100,8 +100,23 @@ def main():
             print("FAIL .tex title does not match the manuscript")
             fails += 1
         else:
-            print(f"latex: {tex.count(chr(92) + 'section{')} sections, "
-                  f"title matches")
+            marker = chr(92) + "input{"
+            inputs = [ln.split("{", 1)[1].rstrip("}")
+                      for ln in tex.splitlines() if ln.startswith(marker)]
+            absent = [p for p in inputs
+                      if not os.path.exists(os.path.join(PKG, p + ".tex"))]
+            n_sec = 0
+            for p in inputs:
+                fp = os.path.join(PKG, p + ".tex")
+                if os.path.exists(fp):
+                    n_sec += open(fp, encoding="utf-8").read().count(
+                        chr(92) + "section")
+            if absent:
+                print(f"FAIL .tex inputs missing files: {absent}")
+                fails += 1
+            else:
+                print(f"latex: {len(inputs)} section files, {n_sec} sections, "
+                      f"title matches")
             # The \author line must reflect AUTHORS.md, either the placeholder or
             # the real name. A silent divergence means someone filled one file.
             authors = open(os.path.join(ROOT, "AUTHORS.md"), encoding="utf-8").read()

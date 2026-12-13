@@ -1,0 +1,35 @@
+\section{Discussion}
+
+The docking campaign failed in five distinct ways, and each produced a confident-looking table.
+
+\begin{enumerate}
+
+\item A search box smaller than the reference ligand. The control could not adopt its own binding mode, and nothing in the pipeline emitted a warning.
+
+\item A survivor count read as evidence, when it tracked box volume.
+
+\item A comparison across incomparable sites: three pockets in one table.
+
+\item A plausible story --- "the library is wrong" --- that shaped a week of work and died in one afternoon once a random-sample control existed.
+
+\item A number measured but never interrogated. "88 kcal/mol behind the substrate" was quoted for two passes as the project's strongest result. It is the electrostatics of a dianion in an arginine pocket, and one geometric check with no force field showed that placement could not explain it.
+
+\end{enumerate}
+
+The transferable lesson is about the direction of attention. Four of the five were caught by asking what the control would score, or where the ligand actually was, rather than what the candidate scored. A pipeline that reports only candidates cannot catch any of them.
+
+On the biology, the two halves of the published story separate cleanly. The dependency is real inside the subset the mechanism predicts: 55\% of LUAD lines cross the threshold, UGDH expression says which ones at rho -0.591, and a 593-gene null panel shows that correlation is specific. The inhibitor is not: there is no enzyme-level measurement behind it, and the compound carries the structural alerts of a promiscuous inhibitor.
+
+The most useful negative here concerns the biomarker. A strong cell-line dependency correlation survived genetic-null testing and still failed to translate into patient survival, with adequate power to exclude a meaningful effect. Expression-level biomarkers derived from dependency data need that test before they are used to select patients.
+
+\subsection{What would settle the remaining questions}
+
+\begin{itemize}
+
+\item \textbf{Is plantainoside D a UXS1 inhibitor?} One plate, one enzyme, one readout. Protocol, controls and suppliers in \texttt{ASSAY-BRIEF.md}. The compound costs \$298 for 5 mg; the enzyme is the expensive reagent, which is why an academic lab that expresses its own is the right route (\texttt{OUTREACH.md}).
+
+\item \textbf{Do the drugs bind at all?} Absolute binding free energy in explicit solvent, with each ligand annihilated rather than compared across charges. About \$400 for a screening-grade answer with a validation gate (\texttt{FEP-PLAN.md}). This machine cannot run it.
+
+\item \textbf{Is the dependency real in cells?} Knock down UXS1 in UGDH-high versus UGDH-low LUAD lines and measure viability. That is the paper's own experiment, and it needs a lab.
+
+\end{itemize}
