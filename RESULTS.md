@@ -329,7 +329,7 @@ not the right grouping, what is?
 | BRCA | -0.603 | 19 |
 | CCOV | -0.597 | 8 |
 | IDC | -0.580 | 22 |
-| STAD | -0.526 | 20 |
+| STAD (stomach) | -0.526 | 20 |
 | LUSC | -0.410 | 21 |
 
 LUAD is first of 24 cancer types with at least eight lines. It is also within
@@ -479,9 +479,7 @@ cholangiocarcinoma.
 
 Code key for the rows above: IHCH intrahepatic cholangiocarcinoma, LUAD lung
 adenocarcinoma, DLBCLNOS B-cell lymphoma, LUSC lung squamous, SCLC small-cell lung,
-BRCA breast, STAD stomach, COAD colorectal, PAAD pancreatic, OCSC ovarian clear cell, OS
-osteosarcoma, HCC hepatocellular, IDC invasive ductal breast, GB glioblastoma,
-MEL melanoma.
+BRCA breast, COAD colorectal, PAAD pancreatic.
 
 ### KEAP1 does not explain the whole signal
 
@@ -520,7 +518,7 @@ Controls that did not survive correction:
 |---|---:|---:|
 | LUSC | 20 | -0.558 |
 | BRCA | 18 | -0.488 |
-| MEL | 53 | -0.001 |
+| MEL (melanoma) | 53 | -0.001 |
 
 Both hits hold and the cholangiocarcinoma one gets stronger. The controls move by
 less than 0.05, so the release is not generating or destroying the effect.

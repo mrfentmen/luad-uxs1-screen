@@ -84,6 +84,13 @@ jobs:
       - name: Check the published numbers
         run: python code/ci_assert.py
 
+      # A right number with a wrong disease label is what the CCOV error was, and
+      # no numeric assertion can see it. This cannot see it either, but it does
+      # fail when a document uses a code without ever naming the disease, which
+      # is the shape most such slips take.
+      - name: Disease codes are named in every document
+        run: python code/label_audit.py --strict
+
       # docs/ is generated: index.html from SUMMARY.md, the PDF copied in. Nothing
       # stops someone editing the summary and pushing without rebuilding, which
       # leaves the public page saying something the repository no longer says.

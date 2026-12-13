@@ -100,7 +100,7 @@ response, 0.1-100 uM, to get an IC50.
 | result | meaning | next move |
 |---|---|---|
 | Plantainoside D inhibits, dabrafenib does not | the literature hit is real, our shortlist is not | drop the shortlist, build analogues around plantainoside |
-| Dabrafenib inhibits | first credible UXS1 inhibitor from an approved drug | dose response, then cell work in UGDH-high LUAD |
+| Dabrafenib inhibits | first credible UXS1 inhibitor from an approved drug | dose response, then cell work in UGDH-high LUAD (lung adenocarcinoma) |
 | Both inhibit | the scoring works and the target is druggable | prioritise dabrafenib, it is already a drug |
 | Neither inhibits | docking did not predict this target | stop computational work on UXS1; the scoring function cannot see this pocket |
 

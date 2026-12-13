@@ -69,23 +69,27 @@ Disease-code audit
 | CHOL | 1 | Biliary Tract | Intraductal Papillary Neoplasm of the  | Cholangiocarcinoma |
 | COAD | 74 | Bowel | Colorectal Adenocarcinoma | Colon Adenocarcinoma |
 | DLBCLNOS | 32 | Lymphoid | Mature B-Cell Neoplasms | Diffuse Large B-Cell Lymphoma, NOS |
-| HCC | 24 | Liver | Hepatocellular Carcinoma | Hepatocellular Carcinoma |
 | IDC | 39 | Breast | Invasive Breast Carcinoma | Breast Invasive Ductal Carcinoma |
 | IHCH | 31 | Biliary Tract | Intraductal Papillary Neoplasm of the  | Intrahepatic Cholangiocarcinoma |
 | LUAD | 91 | Lung | Non-Small Cell Lung Cancer | Lung Adenocarcinoma |
 | LUSC | 31 | Lung | Non-Small Cell Lung Cancer | Lung Squamous Cell Carcinoma |
 | MEL | 108 | Skin | Melanoma | Melanoma |
 | NSCLC | 14 | Lung | Non-Small Cell Lung Cancer | Non-Small Cell Lung Cancer |
-| OCSC | 62 | Head and Neck | Head and Neck Squamous Cell Carcinoma | Oral Cavity Squamous Cell Carcinom |
 | PAAD | 64 | Pancreas | Pancreatic Adenocarcinoma | Pancreatic Adenocarcinoma |
 | SCLC | 81 | Lung | Lung Neuroendocrine Tumor | Small Cell Lung Cancer |
 | STAD | 34 | Esophagus/Stomach | Esophagogastric Adenocarcinoma | Stomach Adenocarcinoma |
 
+## RETROSPECTIVE.md
+
+| code | n | lineage | primary disease | subtype |
+|---|---:|---|---|---|
+| CCOV | 9 | Ovary/Fallopian Tube | Ovarian Epithelial Tumor | Clear Cell Ovarian Cancer |
+| LUAD | 91 | Lung | Non-Small Cell Lung Cancer | Lung Adenocarcinoma |
+| PAAD | 64 | Pancreas | Pancreatic Adenocarcinoma | Pancreatic Adenocarcinoma |
+
 ## Flags
 
-- ASSAY-BRIEF.md: uses LUAD (Non-Small Cell Lung Cancer) but never says lung
-- CORRECTIONS.md: uses LUAD (Non-Small Cell Lung Cancer) but never says lung
-- RESULTS.md: uses STAD (Esophagogastric Adenocarcinoma) but never says gastro or stomach or esopha
+None. Every code used in a document has a matching disease word.
 
 A flag is a prompt to read the sentence, not proof of an error;
 a clean run is not proof of correctness either.

@@ -51,7 +51,8 @@ only the label did. The PDF was rebuilt afterwards.
 **Wrong:** early drafts said "UXS1 is a LUAD dependency". The family-wise shuffle
 test puts that at p = 0.067, which is marginal.
 
-**Now:** "UXS1 is a dependency in UGDH-high LUAD" (p = 0.001). This was not an
+**Now:** "UXS1 is a dependency in UGDH-high LUAD" (lung adenocarcinoma,
+p = 0.001). This was not an
 arithmetic error, it was an error of wording, and it is the correction that changed
 the conclusion of the paper.
 

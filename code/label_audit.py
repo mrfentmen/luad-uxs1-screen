@@ -16,6 +16,7 @@ proof.
 import glob
 import os
 import re
+import sys
 
 import pandas as pd
 
@@ -48,6 +49,7 @@ EXPECT = {
 
 
 def main():
+    strict = "--strict" in sys.argv
     m = pd.read_csv(os.path.join(DATA, "Model_24Q4.csv"), low_memory=False)
     sub = m.dropna(subset=["OncotreeCode"])
     info = {}
@@ -108,7 +110,13 @@ def main():
         fh.write("\n".join(lines) + "\n")
     print("\n".join(lines))
     print(f"wrote {path}")
+    if strict and flags:
+        print(f"\nFAIL: {len(flags)} document(s) use a disease code without naming "
+              f"the disease. Read the sentence, then either fix the text or add "
+              f"the code's word.", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

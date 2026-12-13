@@ -70,7 +70,8 @@ This manuscript reports what happened when we tried to reproduce the
 computational half and to validate the biological half against public data. The
 docking campaign failed, and the way it failed is the most transferable result
 here: five distinct, ordinary errors, each of which produced a table that looked
-like progress. The target validation succeeded. The clinical translation failed.
+like progress. The target validation succeeded, but only inside the subset the
+mechanism predicts. The clinical translation failed.
 
 We have tried to write this so that a reader can see which conclusions survived,
 which were retracted, and what evidence did the retracting. Where a claim is
@@ -320,7 +321,8 @@ dependency, ruling out the expression-essentiality artefact. UGP2, one step
 upstream, says nothing either, so the signal is the UDPGA-generating step rather
 than general pathway activity.
 
-**Specificity.** A random 600-gene panel was scored identically.
+**Specificity.** A random 600-gene panel was drawn and 593 of its genes scored
+identically.
 
 | | LUAD | all lines |
 |---|---:|---:|
@@ -394,8 +396,8 @@ prognosis are different claims, and both were tested.
 
 ### 2.8 The site the paper named, measured at last
 
-Section 2.7 reported p-UGDH(S476) as untested. That was a wrong reading of an
-API, not a gap in the data: cBioPortal exposes per-site identifiers, and UGDH
+An earlier draft of §2.7 reported p-UGDH(S476) as untested. That was a wrong
+reading of an API, not a gap in the data: cBioPortal exposes per-site identifiers, and UGDH
 has three phospho entities in the CPTAC LUAD phosphoproteome (T49, T91, S476).
 So the paper's own site is measurable, and it was measured.
 
@@ -501,8 +503,9 @@ was, rather than what the candidate scored. A pipeline that reports only
 candidates cannot catch any of them.
 
 On the biology, the two halves of the published story separate cleanly. The
-target is real: 55% of LUAD lines depend on UXS1, UGDH expression predicts it at
-rho -0.591, and a 593-gene null panel confirms the correlation is specific. The
+dependency is real inside the subset the mechanism predicts: 55% of LUAD lines
+cross the threshold, UGDH expression says which ones at rho -0.591, and a
+593-gene null panel shows that correlation is specific. The
 inhibitor is not: there is no enzyme-level measurement behind it, and the
 compound carries the structural alerts of a promiscuous inhibitor.
 
