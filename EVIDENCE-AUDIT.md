@@ -412,3 +412,34 @@ All paths below are under `dock/`.
 Related: `FEP-PLAN.md` (what a real free-energy calculation would cost),
 `OUTREACH.md` (the three letters that would get the assay run),
 `ASSAY-BRIEF.md` (the protocol).
+
+---
+
+## Is there an inhibitor already? Checked 13 December 2026
+
+The project's premise is that no compound inhibits human UXS1 with enzyme-level
+evidence. That premise is load-bearing, so it was tested against the literature
+rather than assumed. Six papers are the whole of what turns up.
+
+| paper | what it adds | inhibitor? |
+|---|---|---|
+| Eixelsberger et al., *JBC* 2012, "Structure and Mechanism of Human UDP-xylose Synthase" | 1.26 Å structure, catalytic mechanism; explicitly says the structure is for future "design of small-molecule effectors or inhibitors" | no |
+| Gebru et al., *Cancer Res* 2025;85:4806 | KEAP1–NRF2–UGDH–UXS1 dependency in lung cancer; the mechanism this repository's biomarker follows | no |
+| Nature 2025, "A missing enzyme-rescue metabolite as cause of a rare skeletal dysplasia" (s41586-025-09397-x) | TGDS makes a UDP-4-keto sugar that reactivates UXS1's NAD+; mechanism, not pharmacology | no |
+| FEBS Letters 2026, Ile181Asn hUXS1 (Nidetzky group) | variant loses activity through instability, melting point 48.2 → 35.2 °C | no |
+| Sui et al., *Adv Sci* 2026, "Targeting UXS1-Dependent Glucuronate Detoxification Potentiates Metformin's Anti-Tumor Efficacy in Lung Adenocarcinoma" (DOI 10.1002/advs.202510542) | **the paper under audit**: virtual screen names plantainoside as a UXS1-targeting agent, synergy in cells, organoids, xenografts | docking + viability, **no IC50** |
+| 2011, UDP-2F-glucuronic acid | a fluoro substrate analogue that inhibits *plant* UDP-apiose/UDP-xylose synthase | substrate analogue, plant enzyme |
+
+**Verdict.** No inhibitor of human UXS1 with a measured IC50 was found. The only
+enzyme-level inhibition in the literature is a substrate analogue against a plant
+enzyme. Two structural papers say inhibitors are a future goal, which is the
+opposite of an existing one.
+
+**Caveat.** Absence of evidence in six searches is not proof of absence. Industry
+programmes do not publish negative results, and a compound could exist in a patent
+or a thesis. That is exactly why the outreach email asks the question directly.
+
+**One correction owed.** Earlier documents in this repository called the 2026
+paper "a 2026 paper" without naming it. It is Sui et al., *Advanced Science*
+2026, DOI 10.1002/advs.202510542. Naming it is the difference between an audit and
+an accusation.

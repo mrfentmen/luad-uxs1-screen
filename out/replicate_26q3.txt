@@ -1,0 +1,21 @@
+Replication in DepMap 26Q3
+
+lines with both a 26Q3 dependency and UGDH expression: 1099
+(cancer type from the 24Q4 model table; lines new since 24Q4 drop out)
+
+| type | n 24Q4 | rho 24Q4 | n 26Q3 | rho 26Q3 | split delta | MW p |
+|---|---:|---:|---:|---:|---:|---:|
+| LUAD | 53 | -0.591 | 51 | **-0.629** | -0.571 | 9.2e-05 |
+
+  LUAD: agrees with 24Q4 (tolerance 0.2 in rho).
+| IHCH | 22 | -0.641 | 22 | **-0.706** | -0.695 | 2.9e-03 |
+
+  IHCH: agrees with 24Q4 (tolerance 0.2 in rho).
+
+Control types that did not survive correction in 24Q4:
+
+| type | n | rho 26Q3 |
+|---|---:|---:|
+| LUSC | 20 | -0.558 |
+| BRCA | 18 | -0.488 |
+| MEL | 53 | -0.001 |

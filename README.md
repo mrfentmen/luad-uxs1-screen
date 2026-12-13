@@ -10,19 +10,28 @@ acid that UGDH produces. A 2026 paper reports it as a LUAD dependency with a
 natural-product inhibitor found by virtual screening. Both halves are checkable,
 so this repository checks them.
 
-**Result in one paragraph.** The docking campaign produced candidates at every
-stage and none survived a control: survivor count tracked box volume (25, 3, 2 as
-the box grew), the original box could not contain the reference ligand, and the
-one apparent library advantage was pre-selection. The 51-88 kcal/mol margin that
-dominated the reporting is a charge artifact — the substrate is a dianion making
-four arginine salt bridges — so the pipeline can produce no evidence for a drug
-and is not capable of producing evidence against one. Against public data the
-target holds and the literature inhibitor does not: 55% of LUAD lines depend on
-UXS1, UGDH expression predicts that dependency at rho -0.591 and ranks first of
-602 genes tested, but the biomarker does not translate to survival (adjusted HR
-0.90, 95% CI 0.67-1.23) and the published compound has no enzyme-level evidence
-behind it. A family-wise shuffle test additionally shows the *lineage
-selectivity* of UXS1 is marginal (p = 0.067) while the biomarker survives.
+**Result in plain words.** The target is real, but only for some patients.
+
+About half of lung-cancer cell lines need UXS1 to survive, and the ones that need
+it most are the ones with high UGDH. That holds wherever the cut is drawn, it
+beats every two-gene score, it survives a shuffled null, and it repeats in a newer
+release of the same data. It also holds in bile-duct cancer, and in none of the
+other 23 cancers tested.
+
+What does not hold: the lineage on its own is only marginal (p = 0.067); copy
+number is useless as a test; KEAP1 mutation selects a narrower group than UGDH;
+the biomarker does not translate to survival; and the published inhibitor has no
+enzyme measurement behind it.
+
+The docking campaign found the pocket and could not rank. It produced candidates
+at every stage and none survived a control - survivor count tracked box volume,
+the original box could not contain the reference ligand, and the 51-88 kcal/mol
+margin was a charge artifact from a dianion making four arginine salt bridges. A
+pipeline that cannot tell a binder from a non-binder can produce no evidence for a
+drug, and is not capable of producing evidence against one either.
+
+So: no cure, no compound, one honest biomarker hypothesis — UXS1 is a dependency
+in UGDH-high LUAD.
 
 ## Read this first
 

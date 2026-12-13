@@ -305,6 +305,13 @@ does not explain the whole signal, and the wild-type signal is too weak to selec
 on. The bile-duct hit is one of 25 tests and needs replication before anyone
 reads it as a second indication.
 
+**It replicates.** DepMap 26Q3, a later release with reprocessed screens, gives
+LUAD -0.629 (n=51) where 24Q4 gave -0.591, and IHCH -0.706 (n=22) where 24Q4 gave
+-0.641. Both move in the same direction and stay inside 0.07 of the earlier
+figure, and types that did not survive before stay put (LUSC -0.558, BRCA -0.488).
+A later release is an independent measurement, not an independent cohort, so this
+rules out a release artefact and not a chance result in 25 tests.
+
 Both null rows are informative. UXS1's own expression says nothing about UXS1
 dependency, ruling out the expression-essentiality artefact. UGP2, one step
 upstream, says nothing either, so the signal is the UDPGA-generating step rather

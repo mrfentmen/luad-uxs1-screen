@@ -483,3 +483,34 @@ It is one hit out of 25 tests and needs replication before anyone treats it as a
 second indication.
 
 Files: `code/pan_lineage.py`, `out/pan_lineage.txt`.
+
+---
+
+## Replication in DepMap 26Q3: both hits hold
+
+`code/replicate_26q3.py`. 26Q3 is a later release with reprocessed screens. Same
+method, same columns, cancer type taken from the 24Q4 model table (so lines added
+since then drop out — 1,099 lines instead of 1,084).
+
+| type | n 24Q4 | rho 24Q4 | n 26Q3 | rho 26Q3 | split delta | MW p |
+|---|---:|---:|---:|---:|---:|---:|
+| LUAD | 53 | -0.591 | 51 | **-0.629** | -0.571 | 9.2e-05 |
+| IHCH | 22 | -0.641 | 22 | **-0.706** | -0.695 | 2.9e-03 |
+
+Controls that did not survive correction:
+
+| type | n | rho 26Q3 |
+|---|---:|---:|
+| LUSC | 20 | -0.558 |
+| BRCA | 18 | -0.488 |
+| MEL | 53 | -0.001 |
+
+Both hits hold and the cholangiocarcinoma one gets stronger. The controls move by
+less than 0.05, so the release is not generating or destroying the effect.
+
+**What this does not prove.** 26Q3 is an independent *measurement*, not an
+independent cohort — same models, rescored. It rules out a release artefact. It
+does not make a 22-line result into a robust one, and the honest summary stays
+"needs an external cohort".
+
+Files: `code/replicate_26q3.py`, `out/replicate_26q3.txt`.

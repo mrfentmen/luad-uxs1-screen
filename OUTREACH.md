@@ -246,9 +246,10 @@ I am not writing to propose a collaboration. I am writing to ask for one
 measurement, and I would rather explain why it is worth your time than describe
 my project.
 
-A 2026 paper reports plantainoside D as a UXS1 inhibitor that sensitises lung
-adenocarcinoma cells to metformin. I went looking for the enzyme measurement
-behind that claim and could not find one: the evidence is docking plus viability.
+Sui et al. (*Advanced Science* 2026, DOI 10.1002/advs.202510542) report
+plantainoside as a UXS1-targeting agent that sensitises lung adenocarcinoma cells
+to metformin. I went looking for the enzyme measurement behind that claim and
+could not find one: the evidence is docking plus viability.
 As far as I can tell no IC50 against recombinant human UXS1 has been published for
 any compound, which is where your 2012 JBC structure and mechanism work is the
 natural place to ask.

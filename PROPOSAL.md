@@ -3,11 +3,13 @@
 **The ask.** Run a single enzyme inhibition assay on human UXS1 with plantainoside
 D, and if it inhibits, confirm that the effect is not generic.
 
-**Why it is worth a plate.** A 2026 paper reports plantainoside as a specific UXS1
-inhibitor that sensitises lung adenocarcinoma to metformin. Its evidence for the
-compound is docking plus cell viability. No step measures the enzyme. As far as we
-can find, no IC50 against recombinant UXS1 has been published for any compound.
-UXS1 has no approved drug and no clinical candidate.
+**Why it is worth a plate.** Sui et al. (*Advanced Science* 2026, DOI
+10.1002/advs.202510542) report plantainoside as a specific UXS1 inhibitor that
+sensitises lung adenocarcinoma to metformin. Their evidence for the compound is
+docking plus cell viability. No step measures the enzyme. A check of the
+literature (EVIDENCE-AUDIT.md) found no IC50 against recombinant human UXS1 for any
+compound; the only enzyme-level inhibitor is a substrate analogue against a plant
+enzyme. UXS1 has no approved drug and no clinical candidate.
 
 **What we already know, so the lab does not repeat it.** In public data, UXS1
 dependency in LUAD is real and concentrated: 29 of 53 cell lines cross the
