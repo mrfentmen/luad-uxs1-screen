@@ -13,7 +13,7 @@ Cross-list:
 q-bio.CB
 
 Comments:
-12 pages, 6 figures. Computational study; no wet-lab data. Code and data:
+13 pages, 6 figures. Computational study; no wet-lab data. Code and data:
 https://github.com/mrfentmen/luad-uxs1-screen
 
 Licence:

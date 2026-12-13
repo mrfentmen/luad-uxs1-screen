@@ -7,7 +7,7 @@ What is here, how it was built, and what a human still has to do.
 | file | purpose |
 |---|---|
 | `luad-uxs1-screen.tex` | LaTeX source, generated from `MANUSCRIPT.md` by `dock/mktex.py` |
-| `luad-uxs1-screen.pdf` | the compiled source, 12 pages, built by `tectonic` |
+| `luad-uxs1-screen.pdf` | the compiled source, 13 pages, built by `tectonic` |
 | `figures/` | the six figure PNGs, copied from `../figures/` |
 | `abstract.txt` | the abstract as plain text, for the submission form |
 | `metadata.txt` | title, author field, category, comments, licence note |
@@ -36,7 +36,7 @@ general converter. Re-run both commands after any edit to `MANUSCRIPT.md`.
 - **Author:** fill in `AUTHORS.md`, then `arxiv/metadata.txt` and the `\author{}`
   line of the `.tex`. The build currently prints "Author to be supplied" so the
   omission is visible on page 1 rather than hidden.
-- **Comments field:** "12 pages, 6 figures. Computational study; no wet-lab data.
+- **Comments field:** "13 pages, 6 figures. Computational study; no wet-lab data.
   Code and data: https://github.com/mrfentmen/luad-uxs1-screen"
 
 ## What is checked automatically
@@ -63,8 +63,9 @@ general converter. Re-run both commands after any edit to `MANUSCRIPT.md`.
 
 ## Known limitations of the build
 
-- Pagination differs from the Chrome-rendered `MANUSCRIPT.pdf` (12 pages against
-  13) because LaTeX sets type differently. The content is the same source.
+- Pagination is set independently of the Chrome-rendered `MANUSCRIPT.pdf`. Both
+  are 13 pages now, but LaTeX sets type differently and the page breaks do not
+  correspond one to one. The content is the same source, checked word for word.
 - Tectonic prints underfull-hbox warnings in the two-column data table. They are
   cosmetic; the build has no overfull boxes.
 - The converter escapes LaTeX specials, so a literal `$` in the prose will appear

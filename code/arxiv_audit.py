@@ -64,7 +64,7 @@ def main():
         # Count figure captions rather than images: the PDF embeds each once.
         figs = len(re.findall(r"Figure \d+\.", text))
         readme = read("README.md")
-        m = re.search(r"(\d+)-page", readme)
+        m = re.search(r"(\d+)[ -]pages?", readme)
         claimed = int(m.group(1)) if m else None
         if claimed and pages != claimed:
             print(f"FAIL README calls the PDF {claimed} pages, it has {pages}")
@@ -102,6 +102,24 @@ def main():
         else:
             print(f"latex: {tex.count(chr(92) + 'section{')} sections, "
                   f"title matches")
+            # The \author line must reflect AUTHORS.md, either the placeholder or
+            # the real name. A silent divergence means someone filled one file.
+            authors = open(os.path.join(ROOT, "AUTHORS.md"), encoding="utf-8").read()
+            m_name = re.search(r"^\s*Name:\s*(.+)$", authors, re.M)
+            name = m_name.group(1).strip() if m_name else "TODO"
+            tex_author = re.search(r"\\author\{(.+?)\}", tex, re.S)
+            body = tex_author.group(1) if tex_author else ""
+            if "TODO" in name:
+                if "Author to be supplied" not in body:
+                    print("FAIL .tex names an author while AUTHORS.md is still TODO")
+                    fails += 1
+                else:
+                    print("author: placeholder in both, as AUTHORS.md is unfilled")
+            elif name not in body:
+                print(f"FAIL .tex author does not match AUTHORS.md ({name})")
+                fails += 1
+            else:
+                print(f"author: {name} in both AUTHORS.md and the .tex")
 
     if fails:
         print(f"\n{fails} package failure(s)", file=sys.stderr)

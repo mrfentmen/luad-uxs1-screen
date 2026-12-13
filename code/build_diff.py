@@ -26,7 +26,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 CHROME = os.path.join(ROOT, "MANUSCRIPT.pdf")
 TEX = os.path.join(ROOT, "arxiv", "luad-uxs1-screen.pdf")
 MD = os.path.join(ROOT, "MANUSCRIPT.md")
-THRESHOLD = 0.92
+# --exact requires every word and prints each one that is missing; the default
+# tolerates extractor artifacts (ligatures inside rare words, hyphenation across
+# a page break) that no build can avoid.
+THRESHOLD = 1.0 if "--exact" in sys.argv else 0.92
 
 
 def pdf_text(path):
@@ -47,8 +50,12 @@ def words(text):
     # false alarms ("performed", "efficacy") before this was added.
     for k, v in LIGATURES.items():
         text = text.replace(k, v)
-    text = re.sub(r"-\n", "", text).lower()
-    return set(re.findall(r"[a-z]{3,}", text))
+    text = text.lower()
+    # A hyphen at a line break is ambiguous: "per-\nformed" is one word and
+    # "UDPGA-\ngenerating" is two. Take both readings rather than guess.
+    joined = re.sub(r"-\n", "", text)
+    split = re.sub(r"-\n", "-", text)
+    return set(re.findall(r"[a-z]{3,}", joined)) | set(re.findall(r"[a-z]{3,}", split))
 
 
 def blocks(md):
@@ -132,6 +139,8 @@ def main():
     for name, cov, preview, missing in bad:
         print(f"  {name} {cov:.0%}: {preview}")
         print(f"     missing: {missing}")
+    if THRESHOLD >= 1.0:
+        print("exact mode: every missing word is listed above per block")
 
     # A check that cannot fail is not a check. Feed it a block that is definitely
     # absent and require it to be flagged.

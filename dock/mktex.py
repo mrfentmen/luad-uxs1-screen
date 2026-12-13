@@ -235,7 +235,9 @@ def main():
 \begin{document}
 \maketitle
 """
-    tex = preamble + "\n".join(body) + "\n\\end{document}\n"
+    # Blank lines between blocks: LaTeX merges consecutive lines into one
+    # paragraph, which silently joined the figure captions to the text after them.
+    tex = preamble + "\n\n".join(body) + "\n\n\\end{document}\n"
     with open(TEX, "w", encoding="utf-8") as fh:
         fh.write(tex)
     n_sec = tex.count("\\section{")

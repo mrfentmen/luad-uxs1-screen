@@ -105,8 +105,8 @@ jobs:
             exit 1
           fi
 
-      - name: Both builds contain the whole manuscript
-        run: python code/build_diff.py
+      - name: Both builds contain every word of the manuscript
+        run: python code/build_diff.py --exact
 
       - name: The label checker itself still works
         run: python code/label_audit.py --selftest
