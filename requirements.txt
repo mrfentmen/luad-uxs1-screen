@@ -1,0 +1,12 @@
+# Enough to run the analyses CI runs (code/ and the DepMap/TCGA/CPTAC readers).
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+
+# Not installed by CI, needed for the rest of the repository:
+#   rdkit, meeko            ligand preparation and structural alerts
+#   openmm                  MM/GBSA (amber14SB, OBC2, OpenFF 2.1.0)
+#   matplotlib              figures (dock/mkfig.py)
+#   pillow                  DOCX image sizing (dock/mkdocx.py)
+#   pymupdf                 PDF stamping and layout proofing
+#   vina                    docking, external binary

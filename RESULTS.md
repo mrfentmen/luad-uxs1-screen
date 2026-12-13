@@ -310,3 +310,44 @@ Full table: `out/paad_null_candidates.csv`.
 
 Files: `code/luad_null.py`, `code/paad_null.py`, `out/luad_null.txt`,
 `out/paad_null.txt`, `out/paad_null_candidates.csv`.
+
+---
+
+## Subtype test: the dependency lives in a subset, not in the lineage
+
+`code/subtype_test.py`. Prompted by the family-wise p = 0.067 above: if "LUAD" is
+not the right grouping, what is?
+
+### Is LUAD special among cancer types?
+
+| cancer type | mean UXS1 effect | lines |
+|---|---:|---:|
+| LUAD | -0.633 | 53 |
+| BRCA | -0.603 | 19 |
+| CCOV | -0.597 | 8 |
+| IDC | -0.580 | 22 |
+| STAD | -0.526 | 20 |
+| LUSC | -0.410 | 21 |
+
+LUAD is first of 24 cancer types with at least eight lines. It is also within
+0.06 of three others. "LUAD-specific" overstates what the data say.
+
+### Is there a dependent subtype inside LUAD?
+
+Splitting the 51 lines with UGDH expression at the tertiles:
+
+| group | n | mean UXS1 effect |
+|---|---:|---:|
+| UGDH lowest third | 17 | -0.388 |
+| UGDH highest third | 17 | **-0.977** |
+
+Difference -0.589. One-sided Mann-Whitney p 1.7e-4. Shuffling UGDH within LUAD
+2,000 times gives a null difference with median -0.005 and 5th percentile -0.293,
+so p = 0.001.
+
+**This is the claim that survives.** Not "UXS1 is a LUAD dependency", which is
+marginal (p = 0.067), but "UXS1 is a dependency in UGDH-high LUAD", which is
+strong (p = 0.001). They are different sentences, and only the second one is a
+patient-selection claim.
+
+Files: `code/subtype_test.py`, `out/subtype_test.txt`.

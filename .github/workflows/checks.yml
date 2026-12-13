@@ -1,0 +1,71 @@
+name: checks
+
+# The point of this job is not "the code runs". It is "the published numbers are
+# still the numbers". Every script is seeded, so a silent change in a library or
+# in a threshold shows up as a failed assertion rather than as a quiet drift in
+# a table nobody re-reads.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  nulls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install analysis dependencies
+        run: python -m pip install --quiet --upgrade pip numpy pandas scipy
+
+      - name: Byte-compile every script
+        run: python -m compileall -q code dock
+
+      # 428 MB from figshare. Cached on the file id, so a normal run restores in
+      # seconds and only a cold cache pays for the download.
+      - name: Cache the DepMap gene-effect matrix
+        uses: actions/cache@v4
+        with:
+          path: data/CRISPRGeneEffect_24Q4.csv
+          key: depmap-24q4-51064667
+
+      - name: Fetch the gene-effect matrix if not cached
+        run: |
+          mkdir -p data out
+          if [ ! -s data/CRISPRGeneEffect_24Q4.csv ]; then
+            curl -fL --retry 3 --retry-delay 5 \
+              -o data/CRISPRGeneEffect_24Q4.csv \
+              https://ndownloader.figshare.com/files/51064667
+          fi
+          cp dock/depmap/Model.csv data/Model_24Q4.csv
+          ls -la data/
+
+      - name: Dependency screen (PAAD)
+        run: python code/selective_deps.py PAAD
+
+      - name: Permutation null, PAAD
+        run: python code/paad_null.py
+
+      - name: Permutation null, LUAD
+        run: python code/luad_null.py
+
+      - name: Subtype test
+        run: python code/subtype_test.py
+
+      - name: Check the published numbers
+        run: python code/ci_assert.py
+
+      - name: Keep the outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: analysis-outputs
+          path: out/
+          retention-days: 14

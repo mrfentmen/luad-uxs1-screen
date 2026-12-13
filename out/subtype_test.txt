@@ -1,0 +1,33 @@
+UXS1 dependency: is it LUAD, or a LUAD subtype?
+
+PART A. By cancer type (>= 8 lines with data)
+  cancer types compared: 37
+  LUAD mean -0.633, rank 1 of 37 (1 = most dependent)
+  cancer types at least as dependent as LUAD: 1
+
+  code            mean    n
+  LUAD          -0.633   53  <- LUAD
+  BRCA          -0.603   19
+  CCOV          -0.597    8
+  IDC           -0.580   22
+  STAD          -0.526   20
+  IHCH          -0.520   22
+  LUSC          -0.410   21
+  PAAD          -0.409   45
+  UCEC          -0.389   20
+  ESCA          -0.388    9
+
+PART B. Within LUAD, splitting by UGDH expression
+  LUAD lines with UGDH and dependency: 51
+  lowest third  (n=17): mean -0.388
+  highest third (n=17): mean -0.977
+  difference (high - low): -0.589
+  Mann-Whitney one-sided: p 1.70e-04
+  shuffle UGDH within LUAD (2000 draws): p 0.0010
+  null difference: median -0.005, 5th pct -0.293
+
+How to read it:
+  Part A says whether LUAD is unusual among cancer types.
+  Part B says whether the dependence lives in a defined subset
+  inside LUAD. A target can fail A and still be usable on the
+  strength of B, because B is a patient-selection claim.
