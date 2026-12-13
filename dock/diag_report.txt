@@ -1,0 +1,49 @@
+[data] sane molecules with sizes: 2696
+
+=== 2. SIZE BIAS ===
+linear fit  score = -7.019 + 0.0179 * heavy_atoms
+R^2 of heavy-atom count alone: 0.006
+score std 1.73 kcal/mol, residual std 1.73
+molecules with 20-35 heavy atoms: 1688  median score -7.21
+
+TOP 20 BY SIZE-CORRECTED SCORE (residual, negative = better than size predicts)
+  resid  -5.68  raw  -12.13   32ha  BICTEGRAVIR SODIUM               CHEMBL3989867
+  resid  -4.58  raw  -10.98   35ha  ROLAPITANT                       CHEMBL3707331
+  resid  -4.58  raw  -10.98   35ha  ROLAPITANT HYDROCHLORIDE         CHEMBL3707330
+  resid  -4.26  raw  -10.73   31ha  NICERGOLINE                      CHEMBL1372950
+  resid  -4.24  raw  -10.78   27ha  LASMIDITAN                       CHEMBL3039520
+  resid  -4.24  raw  -10.78   27ha  LASMIDITAN SUCCINATE             CHEMBL3039526
+  resid  -4.12  raw  -10.60   30ha  FILGOTINIB                       CHEMBL3301607
+  resid  -4.12  raw  -10.60   30ha  FILGOTINIB MALEATE               CHEMBL4298167
+  resid  -4.06  raw  -10.58   28ha  DROPERIDOL                       CHEMBL1108
+  resid  -3.80  raw  -10.28   30ha  DOMPERIDONE                      CHEMBL219916
+  resid  -3.79  raw  -10.24   32ha  OLAPARIB                         CHEMBL521686
+  resid  -3.76  raw  -10.25   30ha  DUVELISIB                        CHEMBL3039502
+  resid  -3.76  raw  -10.25   30ha  DUVELISIB MONOHYDRATE            CHEMBL5315125
+  resid  -3.71  raw  -10.25   27ha  OPICAPONE                        CHEMBL1089318
+  resid  -3.70  raw  -10.20   29ha  INDACATEROL MALEATE              CHEMBL1789842
+  resid  -3.70  raw  -10.20   29ha  INDACATEROL                      CHEMBL1095777
+  resid  -3.64  raw  -10.09   32ha  MITAPIVAT SULFATE                CHEMBL4297223
+  resid  -3.64  raw  -10.09   32ha  MITAPIVAT                        CHEMBL4299940
+  resid  -3.63  raw  -10.17   27ha  ELETRIPTAN HYDROBROMIDE          CHEMBL1201003
+  resid  -3.63  raw  -10.17   27ha  ELETRIPTAN                       CHEMBL1510
+
+=== 3. TRUE LIGAND (NAD) ===
+NAD re-docked at exhaustiveness 8: -10.031 kcal/mol
+NAD beats 22 of 2696 drugs (0.8%)
+library median -6.81, best -12.13
+
+=== 1. SEARCH NOISE (exh 1 vs exh 8) ===
+sample: 30 molecules, random across the whole ranking, 0s wall
+mean |exh1 - exh8|          : 0.83 kcal/mol
+median |exh1 - exh8|        : 0.54
+max    |exh1 - exh8|        : 4.79
+mean |seed42 - seed7| (exh8): 0.14 kcal/mol
+exh8 found a BETTER (lower) score than exh1: 26/30
+exh8 found a WORSE  (higher) score than exh1: 2/30
+failed/empty poses: 0
+
+=== SIGNAL SIZE ===
+The enrichment test looked for a 0.11 kcal/mol difference.
+Search noise alone is 0.83 kcal/mol.
+VERDICT: search noise EXCEEDS the signal being tested

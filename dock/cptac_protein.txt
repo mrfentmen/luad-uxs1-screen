@@ -1,0 +1,18 @@
+CPTAC LUAD (Cell 2020), mass-spec protein and mRNA, same tumours
+
+samples with both proteins: 110
+  UGDH protein vs UXS1 protein: rho +0.074, p 0.4397
+
+  UGDH mRNA vs UXS1 mRNA, same samples (n=110): rho +0.017, p 0.8602
+
+  UGDH mRNA vs UGDH protein, sanity check (n=110): rho +0.881, p 0.0000
+
+  UGDH protein by stage: I/II n=63 median -0.451, III/IV n=13 median -0.915
+    one-sided Mann-Whitney (III/IV higher): p 0.5439
+
+Reading:
+  If UGDH and UXS1 protein are positively correlated where the mRNA is
+  not, the paper's protein-level defence holds and the mRNA null in
+  pass 9b was the wrong measurement. If protein is also uncorrelated,
+  the co-regulation story has no support at either level in tumours.
+  Note what is still missing: p-UGDH(S476) itself was not measured here.

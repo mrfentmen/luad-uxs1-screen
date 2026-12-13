@@ -1,0 +1,47 @@
+TCGA LUAD PanCancer Atlas: n = 497 patients, 180 deaths
+median follow-up (all patients) 21.5 months
+
+UGDH expression: median 1767.10, range 387.11-62839.30
+UXS1 expression: median 1347.45, range 529.83-5000.61
+Spearman UGDH vs UXS1 in tumours: -0.002
+
+positive control, stage III/IV vs I/II (n=495): chi2 40.4, p 2.07e-10
+  if this is not overwhelmingly significant, the log-rank code is wrong
+
+UGDH median split: n 248 high vs 249 low
+  low  median OS 49.3 months, deaths 84/249
+  high median OS 49.3 months, deaths 96/248
+  log-rank chi2 0.00, p 0.9720   (high worse?)
+
+UXS1 median split: n 248 high vs 249 low
+  low  median OS 52.6 months, deaths 92/249
+  high median OS 49.1 months, deaths 88/248
+  log-rank chi2 0.27, p 0.6064   (high better?)
+
+Cox model subset: n = 485, deaths 177
+  converged: True
+  UGDH high      HR   0.90  95% CI 0.67-1.23  p 0.5185
+  age (per 10y)  HR   1.08  95% CI 0.93-1.26  p 0.2909
+  male           HR   1.08  95% CI 0.80-1.45  p 0.6377
+  stage III/IV   HR   2.56  95% CI 1.86-3.51  p 0.0000
+
+  continuous model, converged: True
+  log2 UGDH (per doubling) HR   1.07  95% CI 0.96-1.20  p 0.2320
+  age (per 10y)          HR   1.08  95% CI 0.92-1.25  p 0.3484
+  male                   HR   1.02  95% CI 0.75-1.38  p 0.9148
+  stage III/IV           HR   2.46  95% CI 1.79-3.38  p 0.0000
+
+  power: with 177 events the CI rules out HR above 1.23 or below 0.67 for UGDH-high
+
+paper's group: high UGDH and low UXS1, n 123 vs 374
+  combo median OS 47.8 months, deaths 54/123
+  rest  median OS 49.3 months, deaths 126/374
+  log-rank chi2 1.83, p 0.1765
+
+Reading:
+  A UGDH hazard ratio above 1 that survives the stage adjustment would
+  support the biomarker on the clinical side. A hazard ratio that
+  collapses once stage is in the model would mean UGDH is marking
+  advanced disease rather than defining a targetable group.
+  This is an unadjusted-for-treatment, single-cohort, retrospective
+  test. It can weaken a claim; it cannot establish one.

@@ -1,0 +1,8 @@
+label,n_contacts,shared_with_udp,frac_of_udp_footprint,jaccard,clashes,buried_frac,closest_A,n_atoms
+bictegravir,22,15,0.789,0.577,4,1.000,2.78,32
+dabrafenib,27,16,0.842,0.533,2,0.971,2.85,35
+dolutegravir,21,18,0.947,0.818,3,0.967,2.73,30
+lumacaftor,25,15,0.789,0.517,1,1.000,2.91,33
+nad,28,18,0.947,0.621,14,1.000,2.37,44
+plantainosideD,27,19,1.000,0.704,11,1.000,2.22,45
+udp,19,19,1.000,1.000,8,1.000,2.70,25

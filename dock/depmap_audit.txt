@@ -1,0 +1,42 @@
+DepMap 24Q4 CRISPR (Chronos). Disease filter: OncotreeCode LUAD
+gene of interest: UXS1
+
+cell lines with a UXS1 score: 1178
+of those, LUAD: 53
+
+UXS1 in LUAD lines
+  mean   -0.633
+  median -0.554
+  min    -2.176  (NCI-H2126)
+  max    +0.063
+  dependent (<= -0.5): 29/53
+  strongly dependent (<= -1.0): 11/53
+
+UXS1 across all lineages, for comparison
+  all      mean -0.300   median -0.209   n 1178
+  non-LUAD mean -0.284   median -0.204   n 1125
+  LUAD minus non-LUAD: -0.349
+
+named LUAD lines (DepMap spells them with hyphens)
+  A549       -0.469   (LUAD)
+  HCC-827    -0.089   (LUAD)
+  NCI-H1975  -0.147   (LUAD)
+  NCI-H2126  -2.176   (LUAD)
+  NCI-H358   -1.106   (LUAD)
+  Calu-6     -0.212   (LUAD)
+
+rank of UXS1 among 17787 genes by mean LUAD dependency
+  position 1358 of 17787 (1 = most essential); 7.6% of genes are more essential, so UXS1 is more essential than 92.4%
+  bottom decile starts at -0.438
+
+common-essential control set in these LUAD lines (n=1231)
+  mean -1.069   median -1.016   range -3.951 to +0.047
+  UXS1 is more essential than 895/1231 (73%) of them
+
+nonessential control set in these LUAD lines (n=725)
+  mean -0.015   median -0.008   range -0.852 to +0.292
+  UXS1 is more essential than 1/725 (0%) of them
+
+VERDICT
+  UXS1 is a real but moderate dependency in LUAD
+  55% of LUAD lines cross the dependency threshold

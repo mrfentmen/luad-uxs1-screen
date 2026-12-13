@@ -1,0 +1,22 @@
+DepMap 24Q4. UXS1 dependency (Chronos) versus expression (log2 TPM+1)
+
+LUAD lines: n = 51
+  UXS1 dependency: mean -0.624
+  UGDH expression vs UXS1 dependency: rho -0.591  p 0.0000
+  UXS1 expression vs UXS1 dependency: rho +0.057  p 0.6897
+  UGP2 expression vs UXS1 dependency: rho -0.012  p 0.9346
+  UGDH tertiles: low mean -0.388, high mean -0.977, difference -0.589
+
+all lines: n = 1103
+  UXS1 dependency: mean -0.301
+  UGDH expression vs UXS1 dependency: rho -0.258  p 0.0000
+  UXS1 expression vs UXS1 dependency: rho -0.072  p 0.0170
+  UGP2 expression vs UXS1 dependency: rho -0.072  p 0.0184
+  UGDH tertiles: low mean -0.196, high mean -0.445, difference -0.249
+
+Reading:
+  A negative rho means high UGDH expression goes with a more negative
+  UXS1 score, i.e. more dependent, which is the paper's prediction.
+  Expression is not flux and DepMap is not the paper's p-UGDH(S476)
+  measurement, so a null here weakens the generalisation, not the
+  specific experiments.

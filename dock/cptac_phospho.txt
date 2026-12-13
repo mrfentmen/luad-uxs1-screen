@@ -1,0 +1,28 @@
+CPTAC LUAD phosphoproteome: 41188 entities
+UGDH sites measured: UGDH_S476s, UGDH_T49t, UGDH_T91t
+using UGDH_S476s -> NP_003350.1_1_1_476_476
+
+samples with p-S476: 110; with UGDH/UXS1 protein: 110
+samples with p-S476 and UXS1 protein: 110
+
+1. p-S476 vs total UGDH protein (control for abundance)
+   n=110  rho +0.553  p 3.78e-10
+   A high rho here means the phospho readout mostly reports how much
+   UGDH is present, which is why the ratio in test 3 exists.
+
+2. p-S476 vs UXS1 protein
+   n=110  rho -0.031  p 0.7477
+
+3. p-S476 / total UGDH vs UXS1 protein
+   n=110  rho +0.205  p 0.0320
+
+4. p-S476 by stage: I/II n=63 median +0.069; III/IV n=13 median -0.370; one-sided p 0.9026
+
+Reading:
+  The paper's mechanism predicts a positive p-S476 to UXS1 relation.
+  A null here is one cohort of 110 tumours and cannot rule out a
+  relationship that only exists in a cell-line subset. It does mean
+  the mechanism is not visible in patient tumours at this resolution.
+  Note also what a phospho-antibody-free measurement cannot tell us:
+  site occupancy versus site stoichiometry, and whether S476 phospho
+  is causal for flux or a bystander of it.

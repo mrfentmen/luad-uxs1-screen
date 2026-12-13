@@ -1,0 +1,38 @@
+Pass 9b: is UGDH-vs-UXS1 dependency specific or global?
+panel: 601 genes; 0 = UXS1
+
+LUAD lines: n = 51, genes with a usable correlation: 593
+  distribution of rho across genes: mean -0.000, sd 0.158
+     1th percentile -0.378
+     5th percentile -0.268
+    10th percentile -0.198
+    25th percentile -0.101
+    50th percentile -0.002
+    75th percentile +0.108
+    90th percentile +0.194
+    95th percentile +0.257
+    99th percentile +0.355
+  UXS1 rho -0.591 -> more negative than 99.8% of genes
+  |rho| at least as large as UXS1 for 1 of 593 genes (p ~ 0.0017)
+  Spearman(UGDH expr, UGDH expr) sanity: 1.000 by construction
+
+all lines: n = 1103, genes with a usable correlation: 593
+  distribution of rho across genes: mean +0.005, sd 0.054
+     1th percentile -0.113
+     5th percentile -0.082
+    10th percentile -0.062
+    25th percentile -0.029
+    50th percentile +0.003
+    75th percentile +0.036
+    90th percentile +0.075
+    95th percentile +0.098
+    99th percentile +0.140
+  UXS1 rho -0.258 -> more negative than 99.8% of genes
+  |rho| at least as large as UXS1 for 1 of 593 genes (p ~ 0.0017)
+  Spearman(UGDH expr, UGDH expr) sanity: 1.000 by construction
+
+Reading:
+  If UXS1 sits deep in the negative tail, the UGDH correlation is
+  specific to the gene and pass 9 survives. If it sits near the middle,
+  UGDH expression is marking lines that are broadly more dependent and
+  pass 9 measured a global effect, not a mechanism.

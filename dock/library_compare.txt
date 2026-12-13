@@ -1,0 +1,22 @@
+Arms at the derived UDP-site box (threshold: UDP = -9.765)
+
+arm                       n  beat UDP    rate    best  median
+prefiltered drugs       300        60   20.0%  -12.24   -8.87
+random drugs            787        45    5.7%  -11.45   -7.63
+natural products        794        38    4.8%  -10.97   -8.16
+
+Pairwise tests (two-proportion z, two-sided):
+  random drugs vs natural products : z = -0.83
+  prefiltered vs random drugs      : z = -7.13
+
+Chemical profile of the survivors:
+  random drugs: 45 survivors, median hac 31, median logp +3.81, 3 with a sugar ring
+  natural products: 38 survivors, median hac 29, median logp +1.75, 12 with a sugar ring
+
+Sugar-bearing subset (the motif a UDP-sugar epimerase should want):
+  random drugs: 3/74 (4.1%)
+  natural products: 12/130 (9.2%)
+
+Known promiscuous compounds among the natural-product survivors:
+   -10.96  7-ETHYL-10-HYDROXYCAMPTOTHECIN           topoisomerase poison
+   -10.36  HYDROXYCAMPTOTHECIN                      topoisomerase poison

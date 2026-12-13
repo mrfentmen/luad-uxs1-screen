@@ -1,0 +1,22 @@
+receptor 312 residues, 2439 heavy atoms
+  bictegravir       22 contact residues    4 clashes  buried 100.0%  closest 2.78 A
+  dabrafenib        27 contact residues    2 clashes  buried  97.1%  closest 2.85 A
+  dolutegravir      21 contact residues    3 clashes  buried  96.7%  closest 2.73 A
+  lumacaftor        25 contact residues    1 clashes  buried 100.0%  closest 2.91 A
+  nad               28 contact residues   14 clashes  buried 100.0%  closest 2.37 A
+  plantainosideD    27 contact residues   11 clashes  buried 100.0%  closest 2.22 A
+  udp               19 contact residues    8 clashes  buried 100.0%  closest 2.70 A
+
+UDP footprint: 19 residues
+UDP contacts: PRO81, TYR84, GLU120, ARG144, ASN176, GLY187, ARG188, VAL189, ASN192, PHE193, THR204, VAL205, TYR206, GLN211, ARG213, ILE247, ALA270, ASP273, ARG277
+
+ligand           contacts  shared  of UDP   jacc  clash
+plantainosideD         27      19  100.0%   0.70     11
+udp                    19      19  100.0%   1.00      8
+dolutegravir           21      18   94.7%   0.82      3
+nad                    28      18   94.7%   0.62     14
+dabrafenib             27      16   84.2%   0.53      2
+bictegravir            22      15   78.9%   0.58      4
+lumacaftor             25      15   78.9%   0.52      1
+
+wrote footprint.csv
