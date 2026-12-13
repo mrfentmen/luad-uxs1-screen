@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A virtual screen of UXS1 in lung adenocarcinoma</title>
+<meta name="description" content="A computational check of two published claims about
+UXS1 in lung adenocarcinoma: one holds in a patient subset, one does not.">
+<style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: Georgia, "Times New Roman", serif; font-size: 10pt;
+       line-height: 1.42; color: #111; max-width: 100%; margin: 0; }
+h1 { font-size: 17pt; line-height: 1.2; margin: 0 0 10pt 0; font-weight: 700; }
+h2 { font-size: 12.5pt; margin: 18pt 0 6pt 0; padding-bottom: 2pt;
+     border-bottom: 0.6pt solid #bbb; page-break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 12pt 0 4pt 0; page-break-after: avoid; }
+p { margin: 0 0 6pt 0; text-align: justify; }
+p.cap { font-size: 8.4pt; color: #333; text-align: left; margin: 3pt 0 12pt 0; }
+strong { font-weight: 700; }
+code { font-family: Menlo, monospace; font-size: 8.3pt; background: #f4f4f4;
+       padding: 0 1.5pt; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt;
+        margin: 4pt 0 10pt 0; page-break-inside: avoid; }
+th { text-align: left; background: #f0f0f0; border-bottom: 0.8pt solid #888;
+     font-weight: 600; }
+th, td { padding: 2.6pt 5pt; border-bottom: 0.4pt solid #ddd;
+         vertical-align: top; }
+figure { margin: 8pt 0 10pt 0; page-break-inside: avoid; break-inside: avoid; }
+figure img { width: 100%; border: 0.4pt solid #ddd; }
+figcaption { font-size: 8.4pt; color: #333; margin-top: 3pt; }
+blockquote { margin: 6pt 0; padding: 2pt 0 2pt 9pt; border-left: 2.5pt solid #bbb;
+             color: #333; font-size: 9.4pt; }
+ul, ol { margin: 0 0 6pt 0; padding-left: 16pt; }
+li { margin: 0 0 2.5pt 0; }
+hr { border: 0; border-top: 0.5pt solid #ccc; margin: 14pt 0; }
+.title-note { font-size: 9pt; color: #555; margin-bottom: 14pt; }
+
+.banner { border-bottom: 0.5pt solid #ccc; padding-bottom: 10pt; margin-bottom: 18pt; }
+.banner .kicker { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8.5pt;
+                  letter-spacing: 0.12em; text-transform: uppercase; color: #777; }
+.banner h1 { margin: 6pt 0 4pt 0; }
+.links { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9pt;
+         margin-top: 8pt; }
+.links a { color: #2f4f6f; text-decoration: none; border-bottom: 0.5pt solid #9bb0c4;
+           margin-right: 14pt; }
+.links a:hover { border-bottom-color: #2f4f6f; }
+.footer { margin-top: 28pt; padding-top: 10pt; border-top: 0.5pt solid #ccc;
+          font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8pt;
+          color: #777; }
+@media (max-width: 620px) {
+  body { font-size: 10.5pt; }
+  .banner h1 { font-size: 15pt; }
+}
+
+body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
+</style></head>
+<body>
+<div class="banner">
+  <div class="kicker">Computation only &middot; no wet lab</div>
+  <h1>A virtual screen that measured its own failure</h1>
+  <div class="links">
+    <a href="MANUSCRIPT.pdf">Read the paper (PDF, 12 pages)</a>
+    <a href="https://github.com/mrfentmen/luad-uxs1-screen">Code and data</a>
+    <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
+  </div>
+</div>
+
+<p><em>A plain-language summary. The full work is in <code>MANUSCRIPT.pdf</code>.</em></p>
+<h2>What this is</h2>
+<p>Lung adenocarcinoma is the most common kind of lung cancer. A 2026 paper said a protein called UXS1 is a good drug target for it, and that a plant extract called a plantainoside blocks that protein.</p>
+<p>We tried to check both claims using only public data and computer simulations. No lab work. This is what we found.</p>
+<p><strong>We did not find a cure. We found out which parts of the claim hold up, and which do not.</strong></p>
+<h2>What held up</h2>
+<ul><li><strong>UXS1 really is something lung cancer cells need.</strong> In 53 lung cancer cell lines, 29 are badly hurt when UXS1 is removed. Normal cells shrug it off.</li><li><strong>A marker predicts which ones.</strong> The protein UGDH makes the chemical that UXS1 cleans up. Cells with a lot of UGDH depend on UXS1 much more: the top third score −0.98, the bottom third −0.39. That is a big gap and it survives statistical checks.</li><li><strong>That is a way to pick patients.</strong> Not "all lung cancer" — but a subgroup you can identify with an existing lab test.</li></ul>
+<h2>What did not hold up</h2>
+<ul><li><strong>The plant compound has never been tested against the actual enzyme.</strong> The paper that reported it did docking, then tested whether cancer cells died. No test showed it binds or blocks UXS1. It also carries the classic warning marks of a compound that hits many things at once rather than one target.</li><li><strong>"High UGDH means worse survival" does not reproduce.</strong> In 497 patient tumours, high UGDH showed no survival difference at all (hazard ratio 0.90, and the data were strong enough to rule out anything above 1.23).</li><li><strong>"Lung cancer specifically needs UXS1" is weak.</strong> Lung is the most dependent of 24 cancer types, but breast and colorectal are within 0.06 of it.</li></ul>
+<h2>What went wrong on the way, and why it matters</h2>
+<p>We spent weeks docking 5,000 drug molecules against the enzyme and produced a list of promising hits. The list was worthless, and there were five separate reasons — each of which looked like progress at the time:</p>
+<ol><li>The search box was too small to hold the molecule it was being compared against, so the comparison was stacked.</li><li>The number of survivors simply tracked how big the box was.</li><li>Some comparisons mixed different binding sites in one table.</li><li>A plausible story ("our compound library is wrong") survived a week and died in one afternoon once we added a random-sample control.</li><li>A big number dominated our reporting for two passes. It turned out to measure electric charge, not binding strength.</li></ol>
+<p>Every one of those was caught by asking "what would a fake result score?" rather than "what did our best hit score?".</p>
+<h2>What would settle the rest</h2>
+<ul><li><strong>One plate, one enzyme.</strong> A lab with the enzyme and the compound can answer the inhibitor question in a week. We costed it: see <code>ASSAY-BRIEF.md</code>.</li><li><strong>A proper free-energy calculation</strong>, roughly $400–$1,700. Needs a Linux GPU machine, which this laptop is not. See <code>FEP-PLAN.md</code>.</li></ul>
+<h2>The honest one-liner</h2>
+<p>The target is real in a subset of patients. The drug is unproven. And the search that was supposed to find a drug could not have found one — we know that now because we checked it against its own controls instead of trusting the top of the list.</p>
+<div class="footer">
+  The full manuscript, the docking log and every retraction are in the
+  repository. Derived public data keeps its sources&rsquo; terms; see LICENSE.
+</div>
+</body></html>

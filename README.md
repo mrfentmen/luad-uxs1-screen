@@ -2,6 +2,9 @@
 
 Computation only. No wet-lab data in this repository.
 
+**Read it online:** https://mrfentmen.github.io/luad-uxs1-screen/ — the plain-language
+version, with the PDF one click away. Built from `SUMMARY.md`, so it cannot drift.
+
 UXS1 (UDP-glucuronate decarboxylase 1, UniProt Q8NBZ7) clears the UDP-glucuronic
 acid that UGDH produces. A 2026 paper reports it as a LUAD dependency with a
 natural-product inhibitor found by virtual screening. Both halves are checkable,
@@ -32,6 +35,7 @@ selectivity* of UXS1 is marginal (p = 0.067) while the biomarker survives.
 | `EVIDENCE-AUDIT.md` | the two published claims, audited against their own evidence |
 | `RESULTS-DOCKING.md` | nine passes, chronological, every retraction kept |
 | `RESULTS.md` | target selection, then the PAAD reuse and the null tests |
+| `PROPOSAL.md` | one page asking an assay lab to run that plate |
 | `ASSAY-BRIEF.md` | the one plate that would settle the inhibitor question |
 | `FEP-PLAN.md` | what a real free-energy calculation would cost |
 | `OUTREACH.md` | the letters that would get the assay run |
@@ -39,7 +43,8 @@ selectivity* of UXS1 is marginal (p = 0.067) while the biomarker survives.
 ## Reproducing
 
 Python 3 with numpy, scipy, pandas, matplotlib, RDKit, Meeko, OpenMM (amber14SB,
-OBC2, OpenFF 2.1.0), AutoDock Vina, PyMuPDF and Pillow. Docking used 2B69 from the
+OBC2, OpenFF 2.1.0), AutoDock Vina, PyMuPDF and Pillow. `requirements.txt` covers
+the subset the CI checks need. Docking used 2B69 from the
 PDB. No credentials are needed: every input is public, from the DepMap 24Q4
 figshare release, the cBioPortal public API, or the RCSB.
 

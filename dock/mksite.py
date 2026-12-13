@@ -1,0 +1,95 @@
+"""Build the GitHub Pages site from SUMMARY.md.
+
+The site is not a second copy of the text: it is rendered from SUMMARY.md by the
+same Markdown subset renderer the PDF uses, so there is one source and it cannot
+drift.
+
+Output goes to docs/, which GitHub Pages serves as the site root. The PDF is
+copied in so the "read the paper" link works without leaving the site.
+
+    python3 mksite.py
+"""
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+DOCS = os.path.join(ROOT, "docs")
+sys.path.insert(0, HERE)
+
+from mkhtml import CSS, render  # noqa: E402
+
+EXTRA_CSS = """
+.banner { border-bottom: 0.5pt solid #ccc; padding-bottom: 10pt; margin-bottom: 18pt; }
+.banner .kicker { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8.5pt;
+                  letter-spacing: 0.12em; text-transform: uppercase; color: #777; }
+.banner h1 { margin: 6pt 0 4pt 0; }
+.links { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9pt;
+         margin-top: 8pt; }
+.links a { color: #2f4f6f; text-decoration: none; border-bottom: 0.5pt solid #9bb0c4;
+           margin-right: 14pt; }
+.links a:hover { border-bottom-color: #2f4f6f; }
+.footer { margin-top: 28pt; padding-top: 10pt; border-top: 0.5pt solid #ccc;
+          font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8pt;
+          color: #777; }
+@media (max-width: 620px) {
+  body { font-size: 10.5pt; }
+  .banner h1 { font-size: 15pt; }
+}
+"""
+
+
+def main():
+    md_path = os.path.join(ROOT, "SUMMARY.md")
+    with open(md_path, encoding="utf-8") as fh:
+        md = fh.read()
+
+    body = render(md)
+    # Drop the summary's own H1; the banner carries the title.
+    if body.startswith("<h1>"):
+        body = body[body.index("</h1>") + 5:]
+
+    os.makedirs(DOCS, exist_ok=True)
+    pdf_src = os.path.join(ROOT, "MANUSCRIPT.pdf")
+    if os.path.exists(pdf_src):
+        shutil.copy2(pdf_src, os.path.join(DOCS, "MANUSCRIPT.pdf"))
+
+    page = f"""<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A virtual screen of UXS1 in lung adenocarcinoma</title>
+<meta name="description" content="A computational check of two published claims about
+UXS1 in lung adenocarcinoma: one holds in a patient subset, one does not.">
+<style>{CSS}{EXTRA_CSS}
+body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
+</style></head>
+<body>
+<div class="banner">
+  <div class="kicker">Computation only &middot; no wet lab</div>
+  <h1>A virtual screen that measured its own failure</h1>
+  <div class="links">
+    <a href="MANUSCRIPT.pdf">Read the paper (PDF, 12 pages)</a>
+    <a href="https://github.com/mrfentmen/luad-uxs1-screen">Code and data</a>
+    <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
+  </div>
+</div>
+{body}
+<div class="footer">
+  The full manuscript, the docking log and every retraction are in the
+  repository. Derived public data keeps its sources&rsquo; terms; see LICENSE.
+</div>
+</body></html>
+"""
+    out = os.path.join(DOCS, "index.html")
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(page)
+
+    open(os.path.join(DOCS, ".nojekyll"), "w").close()
+    print(f"wrote {out}  ({os.path.getsize(out) / 1024:.1f} KB)")
+    print(f"  sections: {body.count('<h2>')}  tables: {body.count('<table>')}")
+
+
+if __name__ == "__main__":
+    main()
