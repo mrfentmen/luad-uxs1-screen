@@ -89,7 +89,9 @@ limitations section says so explicitly.
 figshare file id), reruns the two permutation nulls and the subtype test, then
 runs `code/ci_assert.py`, which fails if any published number has drifted. The
 scripts are seeded, so a change in behaviour shows up as a failed assertion
-rather than as a table that quietly says something else.
+rather than as a table that quietly says something else. The last step rebuilds
+the project page and fails if `docs/` does not match `SUMMARY.md` or the PDF, so
+the public page cannot drift from the repository.
 
 ## Licence
 

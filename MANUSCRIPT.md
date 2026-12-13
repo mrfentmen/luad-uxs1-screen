@@ -263,6 +263,8 @@ Spearman with a 20,000-shuffle permutation p.
 | LUAD (n=51) | UXS1 | +0.057 | 0.69 |
 | LUAD (n=51) | UGP2 | -0.012 | 0.93 |
 | all lines (n=1,103) | UGDH | -0.258 | < 0.0001 |
+| LUAD (n=51) | UGDH+UGP2 | -0.339 | – |
+| LUAD (n=51) | UGDH−UGP2 | -0.465 | – |
 
 UGDH tertiles in LUAD: -0.388 (low) versus -0.977 (high).
 
@@ -274,6 +276,23 @@ Mann-Whitney gives 1.7e-4.
 This is the claim that survives everything else in this paper: not "UXS1 is a LUAD
 dependency", which is marginal, but "UXS1 is a dependency in UGDH-high LUAD",
 which is strong. They are different sentences and only the second one is earned.
+
+**The cut is not a fishing expedition.** Drawn at the median the split is -0.826
+versus -0.397 (p = 5.6e-4); at the quartile, -0.940 versus -0.299 (p = 1.1e-4).
+The tertile is the middle choice, not a lucky one. No two-gene score does better:
+UGP2 alone is flat (-0.012) and every combination of UGDH with UGP2 or UXS1 is
+weaker than UGDH alone (-0.591). Taking the best of those six scores and comparing
+it against a null that also takes the best of six each time gives p = 0.0002, so
+the search is paid for.
+
+**UGDH and KEAP1 are not the same cut.** The published mechanism (Gebru et al.,
+*Cancer Res* 2025) puts KEAP1 loss upstream of NRF2, and NRF2 upstream of UGDH. In
+these 51 lines the KEAP1-mutant group is small and only trends (n=8, -0.878 versus
+-0.577, p = 0.056), though it does express more UGDH (+1.00, p = 0.040) as the
+model predicts. The practical difference is what each cut selects: of the 17
+UGDH-high lines, 6 are KEAP1-mutant and 11 are KEAP1-wild-type yet still average
+-0.944. Selecting on KEAP1 would miss two thirds of the dependent group that UGDH
+finds. UGDH is the broader marker here, not the better mechanism.
 
 Both null rows are informative. UXS1's own expression says nothing about UXS1
 dependency, ruling out the expression-essentiality artefact. UGP2, one step
