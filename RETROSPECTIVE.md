@@ -11,7 +11,7 @@ still untested.
 
 | claim | verdict | evidence |
 |---|---|---|
-| UXS1 is a lung adenocarcinoma (LUAD) dependency | **narrowed**: true in UGDH-high LUAD, marginal lineage-wide (p = 0.067) | DepMap 24Q4 and 26Q3 |
+| UXS1 is a lung adenocarcinoma (LUAD) dependency | **narrowed**: true in UGDH-high LUAD (rho -0.591, 55% of LUAD lines cross the threshold), marginal lineage-wide (p = 0.067) | DepMap 24Q4 and 26Q3 |
 | UGDH expression selects those patients for treatment | **refuted** | TCGA HR 0.90, p = 0.52, power to exclude HR > 1.23 |
 | Plantainoside is a UXS1 inhibitor | **unverified**, no enzyme assay published | literature audit, `EVIDENCE-AUDIT.md` |
 

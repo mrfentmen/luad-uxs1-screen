@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Why the docking screen failed</title>
+<style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: Georgia, "Times New Roman", serif; font-size: 10pt;
+       line-height: 1.42; color: #111; max-width: 100%; margin: 0; }
+h1 { font-size: 17pt; line-height: 1.2; margin: 0 0 10pt 0; font-weight: 700; }
+h2 { font-size: 12.5pt; margin: 18pt 0 6pt 0; padding-bottom: 2pt;
+     border-bottom: 0.6pt solid #bbb; page-break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 12pt 0 4pt 0; page-break-after: avoid; }
+p { margin: 0 0 6pt 0; text-align: justify; }
+p.cap { font-size: 8.4pt; color: #333; text-align: left; margin: 3pt 0 12pt 0; }
+strong { font-weight: 700; }
+code { font-family: Menlo, monospace; font-size: 8.3pt; background: #f4f4f4;
+       padding: 0 1.5pt; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt;
+        margin: 4pt 0 10pt 0; page-break-inside: avoid; }
+th { text-align: left; background: #f0f0f0; border-bottom: 0.8pt solid #888;
+     font-weight: 600; }
+th, td { padding: 2.6pt 5pt; border-bottom: 0.4pt solid #ddd;
+         vertical-align: top; }
+figure { margin: 8pt 0 10pt 0; page-break-inside: avoid; break-inside: avoid; }
+figure img { width: 100%; border: 0.4pt solid #ddd; }
+figcaption { font-size: 8.4pt; color: #333; margin-top: 3pt; }
+blockquote { margin: 6pt 0; padding: 2pt 0 2pt 9pt; border-left: 2.5pt solid #bbb;
+             color: #333; font-size: 9.4pt; }
+ul, ol { margin: 0 0 6pt 0; padding-left: 16pt; }
+li { margin: 0 0 2.5pt 0; }
+hr { border: 0; border-top: 0.5pt solid #ccc; margin: 14pt 0; }
+.title-note { font-size: 9pt; color: #555; margin-bottom: 14pt; }
+
+@page { size: A4; margin: 11mm 13mm 11mm 13mm; }
+body { font-size: 8.7pt; line-height: 1.26; }
+h1 { font-size: 15pt; margin-bottom: 1pt; }
+h2 { font-size: 10.5pt; margin: 8pt 0 2pt 0; }
+p { text-align: left; margin-bottom: 3pt; }
+li { margin-bottom: 1pt; }
+</style></head>
+<body>
+<h1>Why the docking screen failed</h1>
+<p>Plain words, no jargon. One page.</p>
+<h2>The short answer</h2>
+<p>We pointed a standard docking program at a protein and asked it to find drugs that fit. It found candidates every time. Every candidate was an artifact. The search worked; the way we scored it did not.</p>
+<h2>What docking is</h2>
+<p>Docking is a guess. You give a program a protein and a small molecule, and it searches for a shape where the molecule sits snugly in a pocket. It returns a score. A lower score means "fits better".</p>
+<p>The score is not measured. It is calculated from a simple model of forces. It is right often enough to be useful and wrong often enough to waste a year.</p>
+<h2>The five failures</h2>
+<p><strong>1. The box was too small to hold the control.</strong></p>
+<p>The program only searches inside a box you draw. Ours was 15 Å. The molecule the protein actually binds — NAD — is 16.8 Å long. It physically could not lie down in the box. We were scoring it in a pose it can never adopt, then comparing our candidates to that broken score. Nothing in the program said a word.</p>
+<p><strong>2. We counted candidates instead of asking what made them.</strong></p>
+<p>25 hits in the first box. 3 at 18 Å. 2 with a box measured from the crystal structure. The count did not track the chemistry; it tracked the volume of the box. A wider box lets more wrong shapes fit.</p>
+<p><strong>3. We compared three different pockets in one table.</strong></p>
+<p>Some compounds were docked at the substrate site, some at another pocket. Scores from different pockets are not on the same scale. Ranking them together is like ranking runners and swimmers by time.</p>
+<p><strong>4. We believed a story before testing it.</strong></p>
+<p>The hits were mostly drugs that resemble nucleotides, and there are few of those in a drug library. So we said: the library is wrong, a natural-product library will do better. It took a week to build that library and one afternoon to kill the idea. Natural products hit at 4.8%, random drugs at 5.7%. The 20% hit rate that made the story feel true came from 300 molecules that had already passed a screen.</p>
+<p><strong>5. We quoted a number we never examined.</strong></p>
+<p>The best compounds scored 51 to 88 kcal/mol worse than the natural substrate. We treated that as proof the drugs bound weakly. It was not.</p>
+<p>The substrate carries two negative charges. In the pocket it makes four salt bridges to arginine residues. The scoring method charges a molecule again for burying charge. So a neutral drug is compared to a dianion and loses by tens of kcal/mol for reasons that have nothing to do with fit.</p>
+<p>An 88 kcal/mol gap would mean the substrate binds about 10^64 times better. Its real affinity is micromolar. The number was never an affinity.</p>
+<h2>What actually settled it</h2>
+<p>One check with no force field at all: where are the atoms?</p>
+<p>Every ligand — all five drugs, the natural product, NAD, the substrate itself — sits inside the same 19-residue pocket, 97 to 100% buried, touching 79 to 100% of the residues the substrate touches. The search had done its job. The scoring was the problem, and no amount of extra search passes could fix it.</p>
+<p>Seven of nine passes were spent improving the search. The answer was in the coordinates the whole time.</p>
+<h2>What we would do differently</h2>
+<ol><li>Check that the reference ligand can adopt its crystal pose before screening anything.</li><li>Report the control's score next to the candidate's, every time.</li><li>Never compare binding energies across a charge difference.</li><li>Test a plausible story against a random control before spending a week on it.</li><li>Ask where the atoms are before asking why the score is good.</li></ol>
+<h2>What survived</h2>
+<p>Not a drug. The controls: a property-matched decoy set that the substrate beat 36 of 36 (p = 0.027), the library comparison that killed the library story, the pre-selection effect, and the box-volume effect. Those are small, checkable results about how the pipeline fails, and they are worth more than the hit list they replaced.</p>
+<p>The target work elsewhere in this repository is separate and does survive, in a narrower form than the literature claims: see <code>SUMMARY.md</code>.</p>
+</body></html>

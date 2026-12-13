@@ -35,8 +35,9 @@ EXTRA_CSS = """
           font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8pt;
           color: #777; }
 .footer .stamp { margin-bottom: 5pt; color: #444; }
-#corrections { margin-top: 30pt; padding-top: 12pt; border-top: 0.5pt solid #ccc; }
-#corrections h2 { font-size: 13pt; }
+#corrections, #retrospective { margin-top: 30pt; padding-top: 12pt;
+  border-top: 0.5pt solid #ccc; }
+#corrections h2, #retrospective h2 { font-size: 13pt; }
 @media (max-width: 620px) {
   body { font-size: 10.5pt; }
   .banner h1 { font-size: 15pt; }
@@ -69,8 +70,18 @@ def main():
             cbody = cbody[cbody.index("</h1>") + 5:]
         corr = f'<section id="corrections">{cbody}</section>'
 
+    retro = ""
+    retro_path = os.path.join(ROOT, "RETROSPECTIVE.md")
+    if os.path.exists(retro_path):
+        with open(retro_path, encoding="utf-8") as fh:
+            rbody = render(fh.read())
+        if rbody.startswith("<h1>"):
+            rbody = rbody[rbody.index("</h1>") + 5:]
+        retro = f'<section id="retrospective">{rbody}</section>'
+
     os.makedirs(DOCS, exist_ok=True)
-    for name in ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "email-nidetzky.txt"):
+    for name in ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
+                 "email-nidetzky.txt"):
         src = os.path.join(ROOT, name)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(DOCS, name))
@@ -96,13 +107,14 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
     <a href="email-nidetzky.txt">The email that asks for the assay</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen">Code and data</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
-    <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/SCREEN-FAILED.md">Why the screen failed</a>
-    <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RETROSPECTIVE.md">Retrospective</a>
+    <a href="SCREEN-FAILED.pdf">Why the screen failed</a>
+    <a href="#retrospective">Retrospective</a>
     <a href="#corrections">Corrections</a>
   </div>
 </div>
 {body}
 {corr}
+{retro}
 <div class="footer">
   <div class="stamp">Last change: {last or "see corrections"} &middot;
     every error found after publication is listed above, not removed.</div>
