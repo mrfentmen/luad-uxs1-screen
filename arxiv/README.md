@@ -11,6 +11,7 @@ What is here, how it was built, and what a human still has to do.
 | `figures/` | the six figure PNGs, copied from `../figures/` |
 | `abstract.txt` | the abstract as plain text, for the submission form |
 | `metadata.txt` | title, author field, category, comments, licence note |
+| `cover-letter.txt` | note for moderation, plus the paragraph explaining §7 |
 
 ## How it was built
 

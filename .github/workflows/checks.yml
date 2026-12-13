@@ -94,6 +94,20 @@ jobs:
       - name: The arXiv package matches the manuscript
         run: python code/arxiv_audit.py
 
+      # The .tex is generated from MANUSCRIPT.md. Editing the manuscript without
+      # rerunning mktex.py leaves the submission saying something the repository
+      # no longer says.
+      - name: arxiv/ is not stale against the manuscript
+        run: |
+          python dock/mktex.py
+          if ! git diff --exit-code --stat -- arxiv/; then
+            echo "::error::arxiv/ is stale. Run 'python3 dock/mktex.py' and commit."
+            exit 1
+          fi
+
+      - name: Both builds contain the whole manuscript
+        run: python code/build_diff.py
+
       - name: The label checker itself still works
         run: python code/label_audit.py --selftest
 

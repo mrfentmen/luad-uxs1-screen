@@ -75,7 +75,20 @@ def main():
         print("FAIL arxiv/luad-uxs1-screen.pdf missing")
         fails += 1
 
-    # 5. The .tex must exist and carry the title.
+    # 5. The cover letter must exist and name the category and §7.
+    letter_path = os.path.join(PKG, "cover-letter.txt")
+    if not os.path.exists(letter_path):
+        print("FAIL arxiv/cover-letter.txt missing")
+        fails += 1
+    else:
+        letter = open(letter_path, encoding="utf-8").read()
+        if "q-bio.QM" not in letter or "corrections" not in letter.lower():
+            print("FAIL cover letter does not name the category and the corrections")
+            fails += 1
+        else:
+            print("cover letter: category named, corrections explained")
+
+    # 6. The .tex must exist and carry the title.
     tex_path = os.path.join(PKG, "luad-uxs1-screen.tex")
     if not os.path.exists(tex_path):
         print("FAIL arxiv/luad-uxs1-screen.tex missing (run dock/mktex.py)")

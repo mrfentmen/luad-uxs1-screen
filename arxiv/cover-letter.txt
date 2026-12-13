@@ -1,0 +1,44 @@
+To the arXiv moderation team, q-bio
+
+Re: submission of "A virtual screen that measured its own failure: UXS1 in lung
+adenocarcinoma, a charge artifact, and a dependency without a prognosis"
+
+This manuscript is a computational audit of two published claims about UXS1, an
+enzyme with no approved drug. The first claim is that UXS1 is required in lung
+adenocarcinoma; we reproduce it only inside the subset of tumours with high UGDH
+expression, and report that the lineage-wide effect does not clear a family-wise
+correction. The second is that a plantainoside inhibits the enzyme, identified by
+virtual screening; we show the published funnel contains no enzyme-level
+measurement, and that the compound carries the structural alerts of a promiscuous
+inhibitor.
+
+The paper's largest section is a documented failure: a nine-pass docking campaign
+that produced candidates at every stage, all of them artifacts. We kept the
+retractions in order because the sequence is the transferable result - a box
+smaller than its own reference ligand, a candidate count that tracked box volume,
+a library hypothesis killed by a random-sample control, and an 88 kcal/mol margin
+that turned out to be the electrostatics of a dianion.
+
+We submit to q-bio.QM because the contribution is method: controls, permutation
+nulls and public-data reanalysis applied to a drug-discovery claim. The cross-list
+to q-bio.CB reflects that the dependency evidence is cell-line data. There are no
+wet-lab experiments in this manuscript and we do not claim any.
+
+Code and derived data are public at
+https://github.com/mrfentmen/luad-uxs1-screen, with continuous integration that
+asserts every published number. No competing interests. No external funding.
+
+About the corrections section
+
+Section 7 lists every error found after a document was written, with its date and
+what the text now says. It exists because three of those errors changed what the
+paper claims: a cancer-type ranking that mislabelled an ovarian cohort as
+colorectal, an unnamed source paper that a reader could not check, and a headline
+that stated a lineage-wide dependency at p = 0.067 when only the UGDH-high subset
+cleared correction. We would rather submit a paper that says where it was wrong
+than one whose errors have to be found by the next group. If the section is judged
+unsuitable for a preprint, it can be removed without touching any result; the log
+remains in the repository.
+
+Yours,
+<name, affiliation, email - fill in from AUTHORS.md>

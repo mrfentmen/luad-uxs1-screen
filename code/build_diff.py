@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Compare the two builds of the manuscript for dropped text.
+
+MANUSCRIPT.pdf is Chrome rendering MANUSCRIPT.html; arxiv/luad-uxs1-screen.pdf is
+the LaTeX build. Different pipelines, same source, and nothing else checks that
+the second contains what the first does.
+
+The comparison is by word coverage, not by exact substring. Exact matching fails
+on ligatures, hyphenation and line-break artifacts, which produced false alarms on
+every run; word coverage is blunt but it answers the question actually being asked:
+did a sentence, table row or reference disappear from one build.
+
+A block fails when fewer than 92% of its distinct words appear in the PDF's word
+set. The 8% allowance is for the handful of tokens a PDF extractor mangles
+(ligatures inside rare words), not for whole missing sentences.
+
+    python3 build_diff.py
+"""
+import os
+import re
+import sys
+
+import pymupdf
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+CHROME = os.path.join(ROOT, "MANUSCRIPT.pdf")
+TEX = os.path.join(ROOT, "arxiv", "luad-uxs1-screen.pdf")
+MD = os.path.join(ROOT, "MANUSCRIPT.md")
+THRESHOLD = 0.92
+
+
+def pdf_text(path):
+    doc = pymupdf.open(path)
+    text = "".join(p.get_text() for p in doc)
+    return text, doc.page_count, sum(len(p.get_images()) for p in doc)
+
+
+LIGATURES = {
+    "\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi",
+    "\ufb04": "ffl", "\ufb05": "ft", "\ufb06": "st", "\u00ad": "",
+}
+
+
+def words(text):
+    # LaTeX hyphenates across lines and sets ff/fi/fl as ligature glyphs. Both
+    # turn one word into two tokens unless repaired first; that produced two
+    # false alarms ("performed", "efficacy") before this was added.
+    for k, v in LIGATURES.items():
+        text = text.replace(k, v)
+    text = re.sub(r"-\n", "", text).lower()
+    return set(re.findall(r"[a-z]{3,}", text))
+
+
+def blocks(md):
+    out, buf = [], []
+
+    def flush():
+        if buf:
+            out.append(" ".join(buf))
+            buf.clear()
+
+    for line in md.splitlines():
+        st = line.strip()
+        if not st:
+            flush()
+            continue
+        if st.startswith("|") or st.startswith("!["):
+            flush()
+            continue
+        if st.startswith("#"):
+            flush()
+            out.append(re.sub(r"^#+\s*", "", st))
+            continue
+        if st == "---":
+            flush()
+            continue
+        st = re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", st)
+        buf.append(st)
+    flush()
+    clean = []
+    for b in out:
+        b = re.sub(r"\*\*(.+?)\*\*", r"\1", b)
+        b = re.sub(r"(?<!\w)\*(.+?)\*(?!\w)", r"\1", b)
+        b = re.sub(r"`(.+?)`", r"\1", b)
+        clean.append(b)
+    return clean
+
+
+def sentences(block):
+    return [s for s in re.split(r"(?<=[.!?])\s+", block) if len(words(s)) >= 8]
+
+
+def coverage(block, wordset):
+    ws = words(block)
+    if len(ws) < 6:
+        return 1.0, []
+    missing = sorted(w for w in ws if w not in wordset)
+    return (len(ws) - len(missing)) / len(ws), missing
+
+
+def main():
+    ms_text, ms_pages, ms_imgs = pdf_text(CHROME)
+    tex_text, tex_pages, tex_imgs = pdf_text(TEX)
+    msw, texw = words(ms_text), words(tex_text)
+
+    src = blocks(open(MD, encoding="utf-8").read())
+    bad = []
+    checked = 0
+    sent_checked = 0
+    for b in src:
+        if len(words(b)) < 6:
+            continue
+        checked += 1
+        for name, ws in (("chrome", msw), ("latex", texw)):
+            cov, missing = coverage(b, ws)
+            if cov < THRESHOLD:
+                bad.append((name, cov, b[:80], missing[:6]))
+                continue
+            # Block-level coverage hides one dropped sentence inside a long
+            # paragraph, so sentences are checked on their own too.
+            for s in sentences(b):
+                sent_checked += 1
+                scov, smissing = coverage(s, ws)
+                if scov < THRESHOLD:
+                    bad.append((name + " sentence", scov, s[:80],
+                                smissing[:6]))
+
+    print(f"chrome pdf: {ms_pages} pages, {ms_imgs} images, {len(msw)} distinct words")
+    print(f"latex  pdf: {tex_pages} pages, {tex_imgs} images, {len(texw)} distinct words")
+    print(f"source blocks checked: {checked}, sentences: {sent_checked}")
+    print(f"below {THRESHOLD:.0%} coverage: {len(bad)}")
+    for name, cov, preview, missing in bad:
+        print(f"  {name} {cov:.0%}: {preview}")
+        print(f"     missing: {missing}")
+
+    # A check that cannot fail is not a check. Feed it a block that is definitely
+    # absent and require it to be flagged.
+    probe = ("This sentence appears in no build of the manuscript; it exists only "
+             "to prove the comparison can fail.")
+    cov, _ = coverage(probe, texw)
+    if cov >= THRESHOLD:
+        print(f"\nFAIL: negative control scored {cov:.0%} and was not flagged")
+        return 1
+    print(f"negative control: flagged at {cov:.0%}")
+
+    if bad:
+        print("\nDropped text found. Compare the blocks above in both PDFs.",
+              file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
