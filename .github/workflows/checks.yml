@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install analysis dependencies
-        run: python -m pip install --quiet --upgrade pip numpy pandas scipy
+        run: python -m pip install --quiet --upgrade pip numpy pandas scipy pymupdf
 
       - name: Byte-compile every script
         run: python -m compileall -q code dock

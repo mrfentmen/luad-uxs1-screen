@@ -15,7 +15,7 @@ import os
 import re
 import sys
 
-import fitz
+import pymupdf
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -78,7 +78,7 @@ def main():
     # The README advertises a page count. Count it.
     pdf = os.path.join(ROOT, "MANUSCRIPT.pdf")
     if os.path.exists(pdf):
-        pages = fitz.open(pdf).page_count
+        pages = pymupdf.open(pdf).page_count
         want = re.search(r"MANUSCRIPT\.pdf` \| the whole thing, (\d+) pages",
                          read("README.md"))
         if want and int(want.group(1)) != pages:
