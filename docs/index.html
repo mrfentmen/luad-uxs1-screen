@@ -48,6 +48,9 @@ hr { border: 0; border-top: 0.5pt solid #ccc; margin: 14pt 0; }
 .footer { margin-top: 28pt; padding-top: 10pt; border-top: 0.5pt solid #ccc;
           font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8pt;
           color: #777; }
+.footer .stamp { margin-bottom: 5pt; color: #444; }
+#corrections { margin-top: 30pt; padding-top: 12pt; border-top: 0.5pt solid #ccc; }
+#corrections h2 { font-size: 13pt; }
 @media (max-width: 620px) {
   body { font-size: 10.5pt; }
   .banner h1 { font-size: 15pt; }
@@ -65,6 +68,7 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
     <a href="email-nidetzky.txt">The email that asks for the assay</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen">Code and data</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
+    <a href="#corrections">Corrections</a>
   </div>
 </div>
 
@@ -85,7 +89,33 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
 <ul><li><strong>One plate, one enzyme.</strong> A lab with the enzyme and the compound can answer the inhibitor question in a week. We costed it: see <code>ASSAY-BRIEF.md</code>.</li><li><strong>A proper free-energy calculation</strong>, roughly $400–$1,700. Needs a Linux GPU machine, which this laptop is not. See <code>FEP-PLAN.md</code>.</li></ul>
 <h2>The honest one-liner</h2>
 <p>The target is real in a subset of patients. The drug is unproven. And the search that was supposed to find a drug could not have found one — we know that now because we checked it against its own controls instead of trusting the top of the list.</p>
+<section id="corrections">
+<p>Last change: 2026-12-13</p>
+<p>Every error found after a document was written, what it was, and what it says now. Newest first. Nothing here was found by a reviewer; each one was found by checking a claim against the file it came from, which is the only reason a list this long exists.</p>
+<h2>2026-12-13 — the cancer-type ranking labelled CCOV "colorectal"</h2>
+<p><strong>Wrong:</strong> the manuscript ranked cancer types and wrote "LUAD -0.633, then breast -0.603, colorectal -0.597, and IDC -0.580". CCOV is ovarian epithelial tumour, and IDC is breast — so the sentence listed breast twice and produced a colorectal result that was never measured.</p>
+<p><strong>Now:</strong> "BRCA -0.603, CCOV (ovarian) -0.597, and IDC (also breast) -0.580". The manuscript was rebuilt and the PDF checked for the string. This one was found by a consistency pass, not by the CI.</p>
+<h2>2026-12-13 — the audited paper was never named</h2>
+<p><strong>Wrong:</strong> documents called it "a 2026 paper". That is the difference between an audit and an accusation — a reader cannot check an unnamed source.</p>
+<p><strong>Now:</strong> Sui et al., <em>Advanced Science</em> 2026, DOI 10.1002/advs.202510542, named in <code>EVIDENCE-AUDIT.md</code>, <code>PROPOSAL.md</code> and the outreach letter.</p>
+<h2>2026-12-13 — the copy-number split was degenerate</h2>
+<p><strong>Wrong:</strong> the first version split UGDH copy number at the tertiles and reported 30 lines in the low group and 29 in the high group — out of 40. Absolute copy number is discrete, most lines sit at exactly 2–3 copies, so the tertile boundary <em>is</em> the mode and "≤ q" swept in three quarters of the data.</p>
+<p><strong>Now:</strong> a fixed threshold at 2.5 copies, with the distribution printed next to the result. The conclusion did not change: copy number carries no dependency signal (rho −0.053, p 0.75).</p>
+<h2>2026-12-13 — the PAAD (pancreatic) null report printed the wrong thing</h2>
+<p><strong>Wrong:</strong> the summary line read "family-wise p (best of all ACOX1 genes per shuffle)" because the candidate loop reused the variable holding the gene count. <code>ACOX1</code> is a gene name, not a count.</p>
+<p><strong>Now:</strong> the report reads "best of all 17916 genes". The numbers never changed; only the label did. The PDF was rebuilt afterwards.</p>
+<h2>Earlier — the headline claim was worded more strongly than the data</h2>
+<p><strong>Wrong:</strong> early drafts said "UXS1 is a LUAD dependency". The family-wise shuffle test puts that at p = 0.067, which is marginal.</p>
+<p><strong>Now:</strong> "UXS1 is a dependency in UGDH-high LUAD" (p = 0.001). This was not an arithmetic error, it was an error of wording, and it is the correction that changed the conclusion of the paper.</p>
+<h2>2026-12-13 — checked and found correct: IHCH</h2>
+<p>The model table's <em>primary disease</em> field calls every IHCH model "Intraductal Papillary Neoplasm of the Bile Duct", which looks like a mislabel. It is not: the <em>subtype</em> field says Intrahepatic Cholangiocarcinoma for all 31 models, and the lines are HuH28 and HuCCT1, both cholangiocarcinoma. No change made. Recorded here because the next person to grep that field will think they found something.</p>
+<h2>How these were found</h2>
+<p>Not by a test suite. By:</p>
+<ol><li><code>code/ci_assert.py</code> — 17 published numbers asserted on every push.</li><li>A consistency grep for claims that had moved (page counts, "not done here", "24Q4, not 26Q3", disease names).</li><li>Reading the output of every script before quoting it in a document.</li></ol>
+<p>The third one is the only reason the CCOV error was caught. No automated check would have flagged it, because the number was right and the label was wrong.</p></section>
 <div class="footer">
+  <div class="stamp">Last change: 2026-12-13 &middot;
+    every error found after publication is listed above, not removed.</div>
   The full manuscript, the docking log and every retraction are in the
   repository. Derived public data keeps its sources&rsquo; terms; see LICENSE.
 </div>

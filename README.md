@@ -45,7 +45,7 @@ in UGDH-high LUAD.
 | `MANUSCRIPT.md` | source text |
 | `EVIDENCE-AUDIT.md` | the two published claims, audited against their own evidence |
 | `RESULTS-DOCKING.md` | nine passes, chronological, every retraction kept |
-| `RESULTS.md` | target selection, then the PAAD reuse and the null tests |
+| `RESULTS.md` | target selection, then the PAAD (pancreatic) reuse and the null tests |
 | `PROPOSAL.md` | one page asking an assay lab to run that plate |
 | `ASSAY-BRIEF.md` | the one plate that would settle the inhibitor question |
 | `FEP-PLAN.md` | what a real free-energy calculation would cost |
@@ -61,7 +61,7 @@ figshare release, the cBioPortal public API, or the RCSB.
 
 ```
 code/selective_deps.py LUAD      # dependency screen, any OncotreeCode
-code/paad_null.py                # family-wise permutation null for PAAD
+code/paad_null.py                # family-wise permutation null for PAAD (pancreatic)
 code/luad_null.py                # the same for the two LUAD claims
 dock/depmap_strip.py             # pull UXS1 out of the 428 MB matrix
 dock/depmap_audit.py             # dependency statistics

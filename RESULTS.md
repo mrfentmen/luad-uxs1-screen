@@ -477,6 +477,12 @@ accident of where the search started. It does not.
 Two of 25 survive. LUAD is rank 2 by rho, behind intrahepatic
 cholangiocarcinoma.
 
+Code key for the rows above: IHCH intrahepatic cholangiocarcinoma, LUAD lung
+adenocarcinoma, DLBCLNOS B-cell lymphoma, LUSC lung squamous, SCLC small-cell lung,
+BRCA breast, STAD stomach, COAD colorectal, PAAD pancreatic, OCSC ovarian clear cell, OS
+osteosarcoma, HCC hepatocellular, IDC invasive ductal breast, GB glioblastoma,
+MEL melanoma.
+
 ### KEAP1 does not explain the whole signal
 
 | group | n | rho(UGDH, dependency) | p |

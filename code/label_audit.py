@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Check that every disease code used in the documents is named correctly.
+
+The CCOV error survived because a number was right and its label was wrong, and no
+test can catch that. What a test *can* catch is the next one: a code appears in a
+document and the disease word that should accompany it does not.
+
+This reads the model table for the official lineage, primary disease and subtype
+of every OncoTree code mentioned in the Markdown, then checks that each document
+mentions at least one expected disease word for that code. It cannot tell whether
+the word is attached to the right number, so it is a prompt for a human, not a
+proof.
+
+    python3 label_audit.py
+"""
+import glob
+import os
+import re
+
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, ".."))
+DATA = os.path.join(ROOT, "data")
+OUT = os.path.join(ROOT, "out")
+
+# Words that must appear in a document that uses the code. Deliberately loose:
+# the point is to catch "CCOV + colorectal", not to police prose.
+EXPECT = {
+    "LUAD": ["lung"],
+    "LUSC": ["lung", "squamous"],
+    "SCLC": ["lung", "small cell"],
+    "NSCLC": ["lung"],
+    "BRCA": ["breast"],
+    "IDC": ["breast"],
+    "CCOV": ["ovarian"],
+    "IHCH": ["cholangio", "bile"],
+    "EHCH": ["cholangio", "bile"],
+    "COAD": ["colorectal", "colon"],
+    "PAAD": ["pancrea"],
+    "STAD": ["gastro", "stomach", "esopha"],
+    "MEL": ["melanoma"],
+    "GB": ["glioblastoma"],
+    "HCC": ["hepatocellular", "liver"],
+    "AML": ["myeloid", "leukemia"],
+    "DLBCLNOS": ["lymphoma", "b-cell"],
+}
+
+
+def main():
+    m = pd.read_csv(os.path.join(DATA, "Model_24Q4.csv"), low_memory=False)
+    sub = m.dropna(subset=["OncotreeCode"])
+    info = {}
+    for code, g in sub.groupby("OncotreeCode"):
+        info[code] = {
+            "lineage": g["OncotreeLineage"].dropna().iloc[0]
+            if g["OncotreeLineage"].notna().any() else "?",
+            "primary": g["OncotreePrimaryDisease"].dropna().iloc[0]
+            if g["OncotreePrimaryDisease"].notna().any() else "?",
+            "subtype": g["OncotreeSubtype"].dropna().iloc[0]
+            if g["OncotreeSubtype"].notna().any() else "?",
+            "n": len(g),
+        }
+
+    lines = ["Disease-code audit", ""]
+    flags = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "*.md"))):
+        name = os.path.basename(path)
+        txt = open(path, encoding="utf-8").read()
+        # Strip code spans and fenced blocks: `paad_null.py` is not a disease
+        # mention. Also require the token not to be a cell-line prefix, because
+        # HCC-827 is a LUAD line and would otherwise read as hepatocellular.
+        scan = re.sub(r"```.*?```", " ", txt, flags=re.S)
+        scan = re.sub(r"`[^`\n]+`", " ", scan)
+        low = scan.lower()
+        used = sorted({c for c in re.findall(r"\b[A-Z][A-Z0-9]{2,9}\b(?![\w-])",
+                                            scan)
+                       if c in info})
+        if not used:
+            continue
+        lines.append(f"## {name}")
+        lines.append("")
+        lines.append("| code | n | lineage | primary disease | subtype |")
+        lines.append("|---|---:|---|---|---|")
+        for c in used:
+            d = info[c]
+            lines.append(f"| {c} | {d['n']} | {d['lineage'][:22]} | "
+                         f"{d['primary'][:38]} | {d['subtype'][:34]} |")
+            want = EXPECT.get(c)
+            if want and not any(w in low for w in want):
+                flags.append(f"{name}: uses {c} ({d['primary'][:40]}) but never "
+                             f"says {' or '.join(want)}")
+        lines.append("")
+
+    lines.append("## Flags")
+    lines.append("")
+    if flags:
+        for f in flags:
+            lines.append(f"- {f}")
+    else:
+        lines.append("None. Every code used in a document has a matching disease word.")
+    lines.append("")
+    lines.append("A flag is a prompt to read the sentence, not proof of an error;")
+    lines.append("a clean run is not proof of correctness either.")
+
+    path = os.path.join(OUT, "label_audit.txt")
+    with open(path, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    print(f"wrote {path}")
+
+
+if __name__ == "__main__":
+    main()

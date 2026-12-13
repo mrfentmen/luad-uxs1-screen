@@ -10,6 +10,7 @@ copied in so the "read the paper" link works without leaving the site.
     python3 mksite.py
 """
 import os
+import re
 import shutil
 import sys
 
@@ -33,6 +34,9 @@ EXTRA_CSS = """
 .footer { margin-top: 28pt; padding-top: 10pt; border-top: 0.5pt solid #ccc;
           font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8pt;
           color: #777; }
+.footer .stamp { margin-bottom: 5pt; color: #444; }
+#corrections { margin-top: 30pt; padding-top: 12pt; border-top: 0.5pt solid #ccc; }
+#corrections h2 { font-size: 13pt; }
 @media (max-width: 620px) {
   body { font-size: 10.5pt; }
   .banner h1 { font-size: 15pt; }
@@ -49,6 +53,21 @@ def main():
     # Drop the summary's own H1; the banner carries the title.
     if body.startswith("<h1>"):
         body = body[body.index("</h1>") + 5:]
+
+    # The corrections log is part of the page, not a link away. A site that shows
+    # only what survived is a brochure; the log is the reason to trust the rest.
+    corr = ""
+    last = ""
+    corr_path = os.path.join(ROOT, "CORRECTIONS.md")
+    if os.path.exists(corr_path):
+        with open(corr_path, encoding="utf-8") as fh:
+            cm = fh.read()
+        m = re.search(r"Last change:\s*(\d{4}-\d{2}-\d{2})", cm)
+        last = m.group(1) if m else ""
+        cbody = render(cm)
+        if cbody.startswith("<h1>"):
+            cbody = cbody[cbody.index("</h1>") + 5:]
+        corr = f'<section id="corrections">{cbody}</section>'
 
     os.makedirs(DOCS, exist_ok=True)
     for name in ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "email-nidetzky.txt"):
@@ -77,10 +96,14 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
     <a href="email-nidetzky.txt">The email that asks for the assay</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen">Code and data</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
+    <a href="#corrections">Corrections</a>
   </div>
 </div>
 {body}
+{corr}
 <div class="footer">
+  <div class="stamp">Last change: {last or "see corrections"} &middot;
+    every error found after publication is listed above, not removed.</div>
   The full manuscript, the docking log and every retraction are in the
   repository. Derived public data keeps its sources&rsquo; terms; see LICENSE.
 </div>

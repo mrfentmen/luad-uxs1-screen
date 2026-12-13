@@ -648,7 +648,26 @@ every retraction), `EVIDENCE-AUDIT.md` (target and literature audit),
 
 ---
 
-## 7. References
+## 7. Corrections
+
+Every error found after a document was written is listed in `CORRECTIONS.md` with
+its date and what it says now. Three are material:
+
+1. **The cancer-type ranking mislabelled CCOV as colorectal.** CCOV is ovarian
+   epithelial tumour, and the fifth entry was IDC, also breast — so an earlier
+   draft listed breast twice and invented a colorectal result. Corrected in §2.5.
+2. **The audited paper was unnamed.** It is Sui et al., *Advanced Science* 2026,
+   DOI 10.1002/advs.202510542. An unnamed source cannot be checked.
+3. **The headline was worded more strongly than the data.** "UXS1 is a LUAD
+   dependency" (family-wise p = 0.067) became "UXS1 is a dependency in UGDH-high
+   LUAD" (p = 0.001). That is the correction that changed the conclusion.
+
+One apparent error was checked and found correct: the model table's primary-disease
+field calls IHCH models "Intraductal Papillary Neoplasm of the Bile Duct", but the
+subtype field says intrahepatic cholangiocarcinoma for all 31 models and the lines
+are HuH28 and HuCCT1. No change.
+
+## 8. References
 
 1. Doshi M. et al. Disruption of sugar nucleotide flux drives Golgi malfunction
    and cell death in lung cancer. *Nature* (2023). doi:10.1038/s41586-023-06676-3
