@@ -1,0 +1,30 @@
+# Third-party data, re-downloadable (428 MB, above GitHub's file limit)
+data/
+
+# Local conda/mamba toolchain and virtualenv (2.6 GB)
+dock/mamba-root/
+dock/bin*/
+dock/.venv/
+
+# dock/ is an allowlist. It accumulated 50+ scratch directories during the
+# docking campaign — pose sets, shuffled runs, ligand libraries, logs — and
+# almost all of it is either regenerable or worthless. Keep the code, the result
+# tables, and the three public-data directories.
+dock/*
+!dock/*.py
+!dock/*.csv
+!dock/*.txt
+!dock/*.sh
+!dock/*.md
+!dock/2B69.pdb
+!dock/depmap/
+!dock/tcga/
+!dock/cptac/
+!dock/contacts/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

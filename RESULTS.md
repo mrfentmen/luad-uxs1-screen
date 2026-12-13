@@ -1,0 +1,312 @@
+# LUAD — Selective Dependency Screen
+
+**Question:** which genes does lung adenocarcinoma (LUAD) need to survive that other cancers do not?
+
+**Answer, short version:** the pipeline re-derived a real, published LUAD vulnerability — the **KEAP1–NRF2–UXS1** axis — from raw public data with no prior knowledge injected. That is a validation, not a cure.
+
+**Status:** computation only. No lab work. Every row below is a hypothesis with a source, not a treatment.
+
+> **Where the project went after this.** This file is the target-selection step and
+> still stands. The docking campaign that followed is in `dock/RESULTS-DOCKING.md`
+> (nine passes, ending in a charge-artifact finding, not a lead); the compound and
+> target evidence are audited in `EVIDENCE-AUDIT.md`; the assay that would settle
+> it is `ASSAY-BRIEF.md`; the plan for a real free-energy calculation is
+> `FEP-PLAN.md`; the letters that would get the assay run are `OUTREACH.md`.
+> The whole thing, written up as one paper, is `MANUSCRIPT.md`.
+
+---
+
+## 1. Data (all public, all free)
+
+| File | Release | Size | MD5 (verified against official catalogue) |
+|---|---|---|---|
+| `Model.csv` | DepMap Public 24Q4 | 646 KB | `675210d17675f3517b0ce39a3c274f16` ✓ |
+| `CRISPRGeneEffect.csv` | DepMap Public 24Q4 | 409 MB | `6edf7ade09b9b34199210b559d4745d3` ✓ |
+
+Both MD5s match the DepMap catalogue at
+`https://depmap.org/portal/api/no-captcha/download/files` exactly.
+
+**Why 24Q4 and not the newest (26Q3):** DepMap rows for releases 25Q2 onward ship with a blank `url`
+field. They are browser-download only. 24Q4 is the newest release with a scriptable direct link. This
+is a real limitation, not a choice of convenience.
+
+### Cell lines
+
+| Count | Meaning |
+|---|---|
+| 2,105 | total models in the release |
+| 91 | models classified `OncotreeCode = LUAD` |
+| **53** | LUAD models that actually have CRISPR data |
+| 1,125 | non-LUAD models with CRISPR data |
+| 17,916 | genes assayed |
+
+Lung is the largest lineage in DepMap (260 models), so the choice of LUAD was supported by data
+density — but **only 53 LUAD lines carry CRISPR data.** That is the binding constraint on everything
+below.
+
+---
+
+## 2. Method
+
+For every gene:
+
+1. mean Chronos gene effect across the 53 LUAD lines
+2. mean across the 1,125 other lines
+3. `delta = lineage_mean − rest_mean` (more negative = more selective for this lineage)
+4. Mann–Whitney U test, one-sided (`LUAD < rest`), then Benjamini–Hochberg FDR
+
+Chronos scale: `0` = no effect, `−0.5` = likely dependent, `−1.0` = strongly dependent.
+
+Filters, stated so they can be attacked:
+
+```
+DEP            = -0.5    # a line counts as "dependent" at or below this
+MIN_LUAD_PCT   =  0.25   # >=25% of LUAD lines dependent
+MAX_REST_PCT   =  0.20   # <=20% of other lines dependent
+ESSENTIAL_CUT  = -0.4    # drop genes whose mean effect elsewhere is this low (pan-essential)
+MIN_LUAD_MEAN  = -0.30   # LUAD mean must be at least this negative
+```
+
+---
+
+## 3. Results — 23 candidates
+
+Full table: `out/luad_selective_dependencies.csv`
+
+| Gene | delta | LUAD mean | Other mean | % LUAD dep | % other dep | q |
+|---|---|---|---|---|---|---|
+| **UXS1** | −0.349 | −0.633 | −0.284 | 55% | 17% | 1.4e−07 |
+| **NFE2L2** | −0.201 | −0.428 | −0.227 | 34% | 9% | 4.2e−03 |
+| **UAP1** | −0.172 | −0.487 | −0.315 | 43% | 16% | 1.5e−05 |
+| **CDC25B** | −0.151 | −0.472 | −0.321 | 32% | 19% | 4.0e−04 |
+| SLC33A1 | −0.139 | −0.403 | −0.264 | 28% | 14% | 6.4e−04 |
+| TMX2 | −0.125 | −0.369 | −0.243 | 32% | 18% | 2.6e−03 |
+| GPAT2 | −0.106 | −0.430 | −0.324 | 26% | 15% | 1.3e−02 |
+| CEP85 | −0.102 | −0.434 | −0.333 | 36% | 18% | 6.8e−03 |
+
+(Remaining 15 rows in the CSV.)
+
+---
+
+## 4. The one result that matters
+
+**The top two hits are the same pathway.**
+
+- `UXS1` is #1 (q = 1.4e−07, the strongest signal in the whole scan)
+- `NFE2L2` — the gene for NRF2 — is #2
+
+That axis is exactly the published LUAD vulnerability:
+
+- Gebru et al., *Cancer Research* 2025;85(23):4806 — "Loss of UXS1 Selectively Depletes Pyrimidines and Induces Replication Stress in **KEAP1-Mutant Lung Cancer**". KEAP1 is the 3rd most commonly mutated gene in NSCLC; NRF2 drives UGDH, UDP-glucuronic acid accumulates, and UXS1 becomes the release valve. Killing UXS1 kills those cells and spares KEAP1-wild-type cells.
+- Commentary, *Cancer Research* 2025;85(23):4582 — "Can't KEEP Up: UXS1 Dependency Exposes a Pyrimidine Vulnerability in KEAP1-Mutant Lung Cancer".
+- *Advanced Science* 2026 — UXS1-dependent glucuronate detoxification in LUAD; metformin raises the dependency and plantainoside was identified as a UXS1-targeting agent in cells, organoids, xenografts and spontaneous models.
+- *Nature Reviews Cancer* 2023 — "UXS1: a sweet spot for cell death".
+- UXS1 dependency tracks UGDH expression: Spearman −0.61 across 122 lung cancer cell lines.
+
+**Why this counts as validation:** I ran a blind, top-down lineage comparison. Nothing in the code
+knows what KEAP1, NRF2, or UGDH are. It still put UXS1 first and its pathway partner second. A
+pipeline that finds noise does not do that.
+
+**It is not a cure.** UXS1 has no approved drug. The published work is cell lines, organoids and
+mouse models. Nobody has treated a patient with a UXS1 inhibitor.
+
+---
+
+## 5. What went wrong, and what it costs
+
+Honest list. These are real defects, not disclaimers.
+
+1. **KRAS was thrown out.** KRAS is the #1 gene by raw selectivity (LUAD −0.94 vs other −0.54;
+   64% of LUAD lines dependent; 19 of 53 strongly dependent). My `ESSENTIAL_CUT` deleted it, because
+   KRAS also matters in other cancers. The filter cannot tell "pan-essential" apart from "real driver
+   that is simply not unique to LUAD". Any target list from this script is missing that class.
+2. **Only 53 LUAD lines.** Small. Lineage-average deltas are tiny: the largest in 17,916 genes is
+   0.40, and the standard deviation of delta is 0.033. Subgroup effects — like SMARCA2, where 16 of 53
+   lines are dependent but the median is ~0 — get flattened to nothing by an average.
+3. **KEAP1 mutation status was never used.** The UXS1 signal is subgroup-driven. I found it by luck of
+   ranking, not by testing it. The correct test is: does UXS1 dependency track KEAP1 mutation across
+   the 53 lines? That requires the mutation table and is not done here.
+4. **Cell lines are not people.** No immune system, no tumour microenvironment, no stroma, decades of
+   culture drift.
+5. **24Q4, not 26Q3.** Roughly two years behind the current release.
+6. **No wet lab.** Nothing here was tested against a living cell.
+
+---
+
+## 6. Reproduce
+
+```bash
+cd luad-research/data
+curl -sSL -A 'luad-research/1.0' -o Model_24Q4.csv \
+  https://ndownloader.figshare.com/files/51065297
+curl -sSL -A 'luad-research/1.0' -o CRISPRGeneEffect_24Q4.csv \
+  https://ndownloader.figshare.com/files/51064667
+md5 -q Model_24Q4.csv            # expect 675210d17675f3517b0ce39a3c274f16
+md5 -q CRISPRGeneEffect_24Q4.csv # expect 6edf7ade09b9b34199210b559d4745d3
+cd ../code && python3 selective_deps.py
+```
+
+Requires `pandas`, `numpy`, `scipy`. Runtime ~17 s on a laptop after download.
+
+---
+
+## 7. Next steps, in order of value
+
+1. **Test UXS1 properly.** Pull `OmicsSomaticMutations.csv` and check whether UXS1 dependency tracks
+   KEAP1/NFE2L2 mutation in the 53 lines. If it does, the pipeline independently confirmed a published
+   result. If it does not, the hit is a lineage artifact — and we would learn that honestly.
+2. **Fix the essential-gene filter.** Use DepMap's own `CRISPRInferredCommonEssentials.csv` instead of
+   an arbitrary −0.4 cut. Recovers KRAS and the rest of that class.
+3. **Switch to per-line subgroup detection.** Mutation-stratified analysis finds SMARCA2-type
+   vulnerabilities that an average destroys.
+4. **Add drug data.** GDSC and PRISM, matched to these 53 lines, to ask which existing compound hits
+   the genes that survive step 3.
+
+---
+
+## Sources
+
+- DepMap Public 24Q4 — https://depmap.org/portal/data_page/
+- DepMap file catalogue — https://depmap.org/portal/api/no-captcha/download/files
+- Gebru et al., *Cancer Research* 2025 — https://aacrjournals.org/cancerres/article/85/23/4806/767283/Loss-of-UXS1-Selectively-Depletes-Pyrimidines-and
+- Commentary, *Cancer Research* 2025 — https://aacrjournals.org/cancerres/article/85/23/4582/767288/Can-t-KEEP-Up-UXS1-Dependency-Exposes-a-Pyrimidine
+- UXS1 + metformin in LUAD, *Advanced Science* 2026 — https://advanced.onlinelibrary.wiley.com/doi/10.1002/advs.202510542
+- UXS1 sugar-nucleotide clearance, PMC — https://pmc.ncbi.nlm.nih.gov/articles/PMC10709823/
+- *Nature Reviews Cancer* 2023, UXS1 — https://www.nature.com/articles/s41568-023-00646-7
+- KEAP1-mutant NSCLC, *J Thorac Oncol* 2022 — https://www.jto.org/article/S1556-0864(22)00166-6/fulltext
+
+---
+
+## Reuse: the same screen on pancreatic cancer (PAAD)
+
+The screen above is not specific to LUAD. `code/selective_deps.py` now takes any
+OncotreeCode, and the lineage-appropriate positive control is defined per disease
+rather than hard-coded:
+
+    python3 selective_deps.py LUAD      # reproduces the original 23 candidates
+    python3 selective_deps.py PAAD      # 45 lines
+
+Refactor check first: the LUAD run reproduces the earlier output row for row —
+same 23 genes, same order.
+
+PAAD: 45 lines with CRISPR data, 1,133 others.
+
+| quantity | value |
+|---|---:|
+| positive control: KRAS effect in 5 PAAD lines | -1.66 to -4.14 |
+| common essentials dropped | 1,938 |
+| candidate selective dependencies | 58 |
+
+Top by selectivity (delta = PAAD minus others):
+
+| gene | delta | PAAD mean | others | % PAAD dep | % others dep | q |
+|---|---:|---:|---:|---:|---:|---:|
+| DOCK5 | -0.380 | -0.476 | -0.096 | 42 | 4 | 1.4e-12 |
+| ARHGEF7 | -0.305 | -0.548 | -0.243 | 56 | 19 | 3.1e-08 |
+| VPS4A | -0.277 | -0.656 | -0.378 | 51 | 19 | 4.2e-05 |
+| RAF1 | -0.266 | -0.475 | -0.209 | 38 | 11 | 2.8e-07 |
+| CTNNB1 | -0.222 | -0.418 | -0.196 | 29 | 10 | 4.3e-05 |
+
+Read the top of that list as a control on the method, not as a discovery. PAAD is
+a KRAS-addicted lineage, and the selective hits are the KRAS effector machinery:
+RAF1 (a direct effector), ARHGEF7/beta-PIX and BCAR1/CAS (Ras-driven adhesion and
+migration signalling), RABIF (a RASGRF partner). The screen is recovering the
+lineage's known wiring, which is what has to happen before anything further down
+the list is worth believing.
+
+DOCK5 is first and we have no story for it. That is stated rather than smoothed
+over: a hit with no mechanism is the one to test first, or to drop.
+
+Nothing here is a target yet. The UXS1 path is the template — pick one gene, ask
+whether the dependency survives a null-panel test, then look for chemical matter.
+
+Files: `out/paad_selective_dependencies.csv`, `code/selective_deps.py`.
+
+### DOCK5 fails the test its own selection demands
+
+DOCK5 was first out of 58 candidates, and that is exactly why a per-gene p-value
+is the wrong number: it was chosen as the most extreme of 17,916 genes.
+`code/paad_null.py` shuffles the lineage labels 2,000 times, recomputes delta for
+every gene, and records the best gene in each shuffle.
+
+| quantity | value |
+|---|---:|
+| DOCK5 delta | -0.380 |
+| DOCK5 alone under shuffling | p < 0.0005 |
+| best gene by chance, median | -0.247 |
+| best gene by chance, most extreme | -0.647 |
+| shuffles beating DOCK5 | 140 of 2,000 |
+| family-wise p | **0.070** |
+
+DOCK5 is not distinguishable from the luckiest gene in a screen that always has a
+luckiest gene. It does not go on a target list.
+
+There is a second lesson in the same table. The most selective gene in PAAD is
+not DOCK5 at all: it is KRAS, at delta -1.33. It never reaches the candidate list
+because the common-essential filter removes it — KRAS is essential in most
+lineages, which is the right call for a target screen and also why the list
+starts at DOCK5. The real biology was filtered out deliberately; what remained
+was noise.
+
+Files: `code/paad_null.py`, `out/paad_null.txt`.
+
+---
+
+## Null tests: do the headline claims beat chance?
+
+Same design as the DOCK5 check, applied to the two LUAD claims. `code/luad_null.py`.
+
+### Is UXS1's LUAD selectivity beyond chance?
+
+| quantity | value |
+|---|---:|
+| UXS1 delta (LUAD mean minus others) | -0.349 |
+| best gene by chance, median | -0.233 |
+| best gene by chance, most extreme | -0.530 |
+| shuffles beating UXS1 | 135 of 2,000 |
+| family-wise p | **0.068** |
+
+Calibration matters here: in the same framework KRAS in PAAD reaches -1.33, far
+past the null. The test can find a real lineage dependency. It does not find this
+one, in the mean-difference sense.
+
+What changes: "UXS1 is a LUAD-selective dependency" should be stated as a
+description of the mean difference, not as a result that clears a family-wise bar.
+What does not change: UXS1 is a dependency — 29 of 53 LUAD lines cross -0.5,
+against -0.015 for nonessential controls.
+
+### Is UGDH special among genes?
+
+| quantity | value |
+|---|---:|
+| genes scored | 602 |
+| UGDH rho | -0.591 |
+| UGDH rank | **1** |
+| second best (RAB15) | -0.370 |
+| permutation p, dependency shuffled 20,000x | < 5e-5 |
+| Bonferroni over 602 genes | < 0.030 |
+
+The biomarker survives the correction that the lineage claim does not.
+
+## PAAD screen: no candidate survives
+
+`code/paad_null.py` was extended to test every one of the 58 candidates against
+the same family-wise null.
+
+| gene | delta | family-wise p | single-gene p |
+|---|---:|---:|---:|
+| DOCK5 | -0.380 | 0.070 | < 0.001 |
+| ARHGEF7 | -0.305 | 0.225 | < 0.001 |
+| VPS4A | -0.278 | 0.336 | < 0.001 |
+| RAF1 | -0.266 | 0.385 | < 0.001 |
+
+**Candidates with family-wise p < 0.05: 0 of 58.**
+
+The PAAD screen therefore produced no target. Every entry is within the range that
+the luckiest gene reaches by chance, and the one gene that is genuinely selective,
+KRAS, is excluded by design because it is essential everywhere.
+
+Full table: `out/paad_null_candidates.csv`.
+
+Files: `code/luad_null.py`, `code/paad_null.py`, `out/luad_null.txt`,
+`out/paad_null.txt`, `out/paad_null_candidates.csv`.
