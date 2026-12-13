@@ -189,3 +189,46 @@ made in person.
 
 `EVIDENCE-AUDIT.md`, `PAPER-UXS1-SCREEN.md`, `ASSAY-BRIEF.md`,
 `dock/footprint.csv`, `dock/depmap_audit.txt`.
+
+---
+
+## Groups worth writing to, checked on 13 December 2026
+
+The three letters above already name the Wood lab. Two more groups are a better
+fit, and both were verified today rather than from memory.
+
+### Bernd Nidetzky — TU Graz, Institute of Biotechnology and Biochemical Engineering
+
+**Email:** bernd.nidetzky@tugraz.at (corresponding author address printed on the
+2026 FEBS Letters paper)
+
+Why: this is the group that solved the human UXS1 structure (Eixelsberger et al.,
+*JBC* 2012, 1.26 Å, NAD+ and UDP bound) and worked out the mechanism. They still
+publish on UXS1 — a 2026 FEBS Letters paper on the Ile181Asn short-stature variant
+comes from the same institute. They have the enzyme, the assay and the expertise,
+which is the entire ask.
+
+Angle: they study UXS1 as an enzyme, not as a drug target. Ask about mechanism and
+about whether an inhibitor exists, not about cancer.
+
+### David Stokoe — Calico Life Sciences
+
+**Email:** dhstokoe@calicolabs.com (corresponding author, *Cancer Res* 2025;85:4806)
+
+Why: they published the KEAP1–NRF2–UXS1 axis, which is the closest existing work
+to the biomarker claim in this repository. Our data agree on mechanism and add one
+thing they did not test: 11 of 17 UGDH-high lines are KEAP1-wild-type and still
+dependent.
+
+Angle: do not ask them to run the assay. Ask whether an enzyme-level inhibitor
+exists, because a group that has run UXS1 knockdown and metabolite profiling
+almost certainly knows. Industry, so expect either a referral or silence.
+
+### Zachary Wood — University of Georgia
+
+Already letter A. Keep it: they work on both UGDH and UDP-xylose synthase by
+structure and kinetics, and they are the group most likely to answer.
+
+**What sending this actually requires.** Nothing here can send email. These are
+addresses and angles, and the letters above are the drafts. A person has to press
+send, and should attach `EVIDENCE-AUDIT.md` and `ASSAY-BRIEF.md` first.

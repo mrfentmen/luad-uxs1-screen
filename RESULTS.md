@@ -385,3 +385,59 @@ contains both, so "does UGDH protein predict dependency" is unanswerable with
 what exists. That is a data gap, not a negative result.
 
 Files: `code/ugdh_cnv.py`, `out/ugdh_cnv.txt`.
+
+---
+
+## Is UGDH-high the right cut? Yes, and it is broader than KEAP1
+
+`code/cut_test.py`. Three objections were left untested: the tertile is arbitrary,
+a second gene might beat one, and the published mechanism says the real cut is
+KEAP1 mutation rather than UGDH expression.
+
+### The cut does not matter
+
+| cut | high n | low n | dependency high | low | delta | MW p |
+|---|---:|---:|---:|---:|---:|---:|
+| median | 26 | 26 | -0.826 | -0.397 | -0.430 | 5.6e-04 |
+| tertile | 17 | 17 | -0.977 | -0.388 | -0.589 | 1.7e-04 |
+| quartile | 13 | 13 | -0.940 | -0.299 | -0.641 | 1.1e-04 |
+
+All three hold. The tertile is the middle of three, not a lucky one.
+
+### No second gene helps
+
+| score | rho |
+|---|---:|
+| UGDH | -0.591 |
+| UGDH − UGP2 | -0.465 |
+| UGDH + UXS1 | -0.387 |
+| UGDH + UGP2 | -0.339 |
+| all three | -0.231 |
+| UGP2 | -0.012 |
+
+Best of six: UGDH. Against a max-statistic null that also picks the best of six
+each shuffle, p = 0.0002 — the search is paid for, so this is not a case of six
+tries buying a result.
+
+### KEAP1 is narrower than UGDH
+
+| group | n | mean dependency | mean UGDH |
+|---|---:|---:|---:|
+| KEAP1 mutant | 8 | -0.878 | +7.061 |
+| KEAP1 wild type | 43 | -0.577 | +6.060 |
+
+The mutant group expresses more UGDH (+1.00, one-sided p = 0.040), exactly as the
+NRF2 mechanism predicts, but it is too small to carry the dependency claim on its
+own (p = 0.056). More useful is what each cut selects:
+
+|  | KEAP1 WT | KEAP1 mutant |
+|---|---:|---:|
+| UGDH not high | 32 | 2 |
+| UGDH high | 11 | 6 |
+
+Of the 17 UGDH-high lines, 6 are KEAP1-mutant and **11 are KEAP1-wild-type, yet
+they average -0.944**. Selecting on KEAP1 would miss two thirds of the dependent
+group that UGDH finds. UGDH is the broader marker; KEAP1 may be the better
+mechanism. Those are different claims and the data support only the first.
+
+Files: `code/cut_test.py`, `out/cut_test.txt`.

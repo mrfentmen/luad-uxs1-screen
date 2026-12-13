@@ -1,0 +1,48 @@
+Is UGDH-high the right cut? LUAD, n=51
+
+## 1. Does the result depend on where the cut is drawn?
+
+| cut | high n | low n | dep high | dep low | delta | MW p |
+|---|---:|---:|---:|---:|---:|---:|
+| median | 26 | 26 | -0.826 | -0.397 | -0.430 | 5.6e-04 |
+| tertile | 17 | 17 | -0.977 | -0.388 | -0.589 | 1.7e-04 |
+| quartile | 13 | 13 | -0.940 | -0.299 | -0.641 | 1.1e-04 |
+
+## 2. Does a second gene beat UGDH alone?
+
+| score | rho vs dependency |
+|---|---:|
+| UGDH | -0.591 |
+| UGDH - UGP2 | -0.465 |
+| UGDH + UXS1 | -0.387 |
+| UGDH + UGP2 | -0.339 |
+| all three | -0.231 |
+| UGP2 | -0.012 |
+
+Best of the six: UGDH, rho -0.591. Max-statistic shuffle p = 0.0002
+(the null also takes the best of six each time, so this already pays for the search)
+
+## 3. Is KEAP1 mutation the real cut?
+
+| group | n | mean UXS1 dependency | mean UGDH expr |
+|---|---:|---:|---:|
+| KEAP1 mutant | 8 | -0.878 | +7.061 |
+| KEAP1 wild type | 43 | -0.577 | +6.060 |
+| NFE2L2 mutant | 0 | +nan | +nan |
+| NFE2L2 wild type | 51 | -0.624 | +6.217 |
+
+KEAP1-mutant lines are more dependent: delta -0.301, one-sided MW p = 5.6e-02
+and they express more UGDH: delta +1.001, one-sided MW p = 4.0e-02
+
+Cross-tab, UGDH-high third against KEAP1 status:
+
+```
+KEAP1 mutant     False  True 
+UGDH high third              
+False               32      2
+True                11      6
+```
+
+lines that are both UGDH-high and KEAP1-mutant: 6 of 17 UGDH-high
+their mean dependency: -1.037; UGDH-high but KEAP1-WT: -0.944 (n=11)
+
