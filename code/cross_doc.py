@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Check that documents which repeat a number agree on it.
+"""Check the numbers that appear in more than one document, in context.
 
-ci_assert.py checks numbers against the data. This checks them against the other
-documents, which is a different failure: the analysis is right, the text was
-updated in one place and not the other, and a reader who only reads the summary
-gets the old story.
+Presence alone is not enough: a number can be present and attached to the wrong
+claim. Each check therefore gives the spellings it accepts *and* the words that
+must sit near an occurrence. A number 500 characters away from anything that
+identifies it does not count.
 
-Each check is a set of acceptable spellings and the documents that must contain
-one of them. A miss is a failed check, not a warning.
+ci_assert.py checks numbers against the data. This checks the prose against
+itself, and the manuscript's page count against the README.
 
     python3 cross_doc.py
 """
@@ -18,36 +18,49 @@ import sys
 import pymupdf
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+WINDOW = 180
 
+# (label, accepted spellings, documents, words that must appear near a hit)
 CHECKS = [
     ("lineage family-wise p", ["0.067"],
-     ["MANUSCRIPT.md", "CORRECTIONS.md", "RETROSPECTIVE.md"]),
+     ["MANUSCRIPT.md", "CORRECTIONS.md", "RETROSPECTIVE.md"],
+     ["family", "lineage", "selectiv"]),
     ("biomarker p", ["0.001"],
-     ["MANUSCRIPT.md", "CORRECTIONS.md", "RETROSPECTIVE.md"]),
+     ["MANUSCRIPT.md", "CORRECTIONS.md", "RETROSPECTIVE.md"],
+     ["UGDH", "tertile", "subset", "biomarker"]),
     ("UGDH rho", ["-0.591", "0.591"],
-     ["MANUSCRIPT.md", "RETROSPECTIVE.md"]),
+     ["MANUSCRIPT.md", "RETROSPECTIVE.md"],
+     ["rho", "UGDH", "correlat"]),
     ("survival hazard ratio", ["0.90"],
-     ["MANUSCRIPT.md", "RETROSPECTIVE.md"]),
+     ["MANUSCRIPT.md", "RETROSPECTIVE.md"],
+     ["hazard", "HR", "Cox", "adjusted"]),
     ("survival p", ["p = 0.52"],
-     ["MANUSCRIPT.md", "RETROSPECTIVE.md"]),
+     ["MANUSCRIPT.md", "RETROSPECTIVE.md"],
+     ["survival", "hazard", "HR", "TCGA"]),
     ("decoy fraction", ["36/36", "36 of 36"],
-     ["MANUSCRIPT.md", "SCREEN-FAILED.md", "RETROSPECTIVE.md"]),
+     ["MANUSCRIPT.md", "SCREEN-FAILED.md", "RETROSPECTIVE.md"],
+     ["decoy"]),
     ("decoy p", ["0.027"],
-     ["MANUSCRIPT.md", "SCREEN-FAILED.md", "RETROSPECTIVE.md"]),
+     ["MANUSCRIPT.md", "SCREEN-FAILED.md", "RETROSPECTIVE.md"],
+     ["decoy"]),
     ("natural-product hit rate", ["4.8%"],
-     ["MANUSCRIPT.md", "SCREEN-FAILED.md"]),
+     ["MANUSCRIPT.md", "SCREEN-FAILED.md"],
+     ["natural"]),
     ("random-drug hit rate", ["5.7%"],
-     ["MANUSCRIPT.md", "SCREEN-FAILED.md"]),
+     ["MANUSCRIPT.md", "SCREEN-FAILED.md"],
+     ["random"]),
     ("footprint size", ["19-residue", "19 residues"],
-     ["MANUSCRIPT.md", "SCREEN-FAILED.md"]),
+     ["MANUSCRIPT.md", "SCREEN-FAILED.md"],
+     ["pocket", "footprint", "residue"]),
     ("dependency fraction", ["55%"],
-     ["MANUSCRIPT.md", "RETROSPECTIVE.md"]),
+     ["MANUSCRIPT.md", "RETROSPECTIVE.md"],
+     ["dependent", "cross", "lines"]),
 ]
 
-# The headline was narrowed. No document may state the old one unqualified.
+# The headline was narrowed. An unquoted statement of the old one is a failure.
 FORBIDDEN = [
     ("old headline without the subset",
-     re.compile(r'(?<!")UXS1 is a LUAD dependency(?!")'),
+     re.compile(r'(?<!")(?<!“)UXS1 is a LUAD dependency(?!")(?!”)'),
      ["MANUSCRIPT.md", "README.md", "SUMMARY.md", "RETROSPECTIVE.md",
       "SCREEN-FAILED.md"]),
 ]
@@ -58,16 +71,30 @@ def read(name):
         return fh.read()
 
 
+def in_context(txt, spelling, near):
+    """True if some occurrence of spelling has one of `near` within WINDOW chars."""
+    low = txt.lower()
+    start = 0
+    while True:
+        i = low.find(spelling.lower(), start)
+        if i < 0:
+            return False
+        window = low[max(0, i - WINDOW):i + len(spelling) + WINDOW]
+        if any(n.lower() in window for n in near):
+            return True
+        start = i + 1
+
+
 def main():
     fails = 0
-    for label, spellings, docs in CHECKS:
+    for label, spellings, docs, near in CHECKS:
         for name in docs:
             txt = read(name)
-            if not any(s in txt for s in spellings):
-                print(f"FAIL {label}: {name} has none of {spellings}")
+            if not any(in_context(txt, s, near) for s in spellings):
+                print(f"FAIL {label}: {name} has no {spellings} near {near}")
                 fails += 1
     print(f"cross-document numbers: {len(CHECKS)} checks, "
-          f"{len(CHECKS) - fails} agree")
+          f"{len(CHECKS) - fails} agree in context")
 
     for label, pattern, docs in FORBIDDEN:
         for name in docs:
@@ -75,7 +102,6 @@ def main():
                 print(f"FAIL {label}: {name}: '{m.group(0)}'")
                 fails += 1
 
-    # The README advertises a page count. Count it.
     pdf = os.path.join(ROOT, "MANUSCRIPT.pdf")
     if os.path.exists(pdf):
         pages = pymupdf.open(pdf).page_count

@@ -31,41 +31,30 @@ li { margin: 0 0 2.5pt 0; }
 hr { border: 0; border-top: 0.5pt solid #ccc; margin: 14pt 0; }
 .title-note { font-size: 9pt; color: #555; margin-bottom: 14pt; }
 
-@page { size: A4; margin: 11mm 13mm 11mm 13mm; }
-body { font-size: 8.7pt; line-height: 1.26; }
-h1 { font-size: 15pt; margin-bottom: 1pt; }
-h2 { font-size: 10.5pt; margin: 8pt 0 2pt 0; }
-p { text-align: left; margin-bottom: 3pt; }
-li { margin-bottom: 1pt; }
+@page { size: A4; margin: 16mm 16mm 14mm 16mm; }
+body { font-size: 10pt; line-height: 1.40; }
+h1 { font-size: 18pt; margin-bottom: 2pt; }
+h2 { font-size: 12pt; margin: 13pt 0 3pt 0; }
+p { text-align: left; margin-bottom: 4pt; }
+li { margin-bottom: 2pt; }
 </style></head>
 <body>
 <h1>Why the docking screen failed</h1>
-<p>Plain words, no jargon. One page.</p>
+<p>Plain words. Five minutes.</p>
 <h2>The short answer</h2>
-<p>We pointed a standard docking program at a protein and asked it to find drugs that fit. It found candidates every time. Every candidate was an artifact. The search worked; the way we scored it did not.</p>
+<p>We pointed a standard docking program at a real protein and asked it to find drugs that fit. It found candidates every time. Every candidate was an artifact. The search worked; the scoring did not.</p>
 <h2>What docking is</h2>
-<p>Docking is a guess. You give a program a protein and a small molecule, and it searches for a shape where the molecule sits snugly in a pocket. It returns a score. A lower score means "fits better".</p>
-<p>The score is not measured. It is calculated from a simple model of forces. It is right often enough to be useful and wrong often enough to waste a year.</p>
+<p>Give a program a protein and a small molecule. It searches for a shape that fits a pocket and returns a score; lower means better. The score is calculated from a simple model of forces, not measured. It is right often enough to be useful and wrong often enough to waste a year.</p>
 <h2>The five failures</h2>
-<p><strong>1. The box was too small to hold the control.</strong></p>
-<p>The program only searches inside a box you draw. Ours was 15 Å. The molecule the protein actually binds — NAD — is 16.8 Å long. It physically could not lie down in the box. We were scoring it in a pose it can never adopt, then comparing our candidates to that broken score. Nothing in the program said a word.</p>
-<p><strong>2. We counted candidates instead of asking what made them.</strong></p>
-<p>25 hits in the first box. 3 at 18 Å. 2 with a box measured from the crystal structure. The count did not track the chemistry; it tracked the volume of the box. A wider box lets more wrong shapes fit.</p>
-<p><strong>3. We compared three different pockets in one table.</strong></p>
-<p>Some compounds were docked at the substrate site, some at another pocket. Scores from different pockets are not on the same scale. Ranking them together is like ranking runners and swimmers by time.</p>
-<p><strong>4. We believed a story before testing it.</strong></p>
-<p>The hits were mostly drugs that resemble nucleotides, and there are few of those in a drug library. So we said: the library is wrong, a natural-product library will do better. It took a week to build that library and one afternoon to kill the idea. Natural products hit at 4.8%, random drugs at 5.7%. The 20% hit rate that made the story feel true came from 300 molecules that had already passed a screen.</p>
-<p><strong>5. We quoted a number we never examined.</strong></p>
-<p>The best compounds scored 51 to 88 kcal/mol worse than the natural substrate. We treated that as proof the drugs bound weakly. It was not.</p>
-<p>The substrate carries two negative charges. In the pocket it makes four salt bridges to arginine residues. The scoring method charges a molecule again for burying charge. So a neutral drug is compared to a dianion and loses by tens of kcal/mol for reasons that have nothing to do with fit.</p>
-<p>An 88 kcal/mol gap would mean the substrate binds about 10^64 times better. Its real affinity is micromolar. The number was never an affinity.</p>
-<h2>What actually settled it</h2>
-<p>One check with no force field at all: where are the atoms?</p>
-<p>Every ligand — all five drugs, the natural product, NAD, the substrate itself — sits inside the same 19-residue pocket, 97 to 100% buried, touching 79 to 100% of the residues the substrate touches. The search had done its job. The scoring was the problem, and no amount of extra search passes could fix it.</p>
+<p><strong>1. The box was too small for its own control.</strong> The program only searches inside a box you draw. Ours was 15 Å; the molecule the protein actually binds, NAD, is 16.8 Å long. It could not lie down. We scored it in a pose it can never adopt, then compared our candidates to that broken score. No warning was emitted.</p>
+<p><strong>2. We counted candidates instead of asking why.</strong> 25 hits in the first box, 3 at 18 Å, 2 with a box measured from the crystal. The count tracked the volume of the box, not the chemistry.</p>
+<p><strong>3. We compared three pockets in one table.</strong> Scores from different pockets are not on the same scale. Ranking them together is ranking runners against swimmers.</p>
+<p><strong>4. We believed a story before testing it.</strong> "The library is wrong, natural products will do better" took a week to build and one afternoon to kill: 4.8% versus 5.7% for random drugs. The 20% hit rate that made the story feel true came from 300 molecules that had already survived a screen.</p>
+<p><strong>5. We quoted a number we never examined.</strong> The best compounds scored 51 to 88 kcal/mol worse than the substrate, and we read that as weak binding. The substrate is a dianion making four arginine salt bridges, and the method charges a molecule again for burying charge. An 88 kcal/mol gap implies 10^64 in affinity; the real Km is micromolar. The number was never an affinity.</p>
+<h2>What settled it</h2>
+<p>One check, no force field: where are the atoms? Every ligand — drugs, natural product, NAD, the substrate — sits in the same 19-residue pocket, 97 to 100% buried, touching 79 to 100% of the residues the substrate touches.</p>
 <p>Seven of nine passes were spent improving the search. The answer was in the coordinates the whole time.</p>
-<h2>What we would do differently</h2>
-<ol><li>Check that the reference ligand can adopt its crystal pose before screening anything.</li><li>Report the control's score next to the candidate's, every time.</li><li>Never compare binding energies across a charge difference.</li><li>Test a plausible story against a random control before spending a week on it.</li><li>Ask where the atoms are before asking why the score is good.</li></ol>
 <h2>What survived</h2>
-<p>Not a drug. The controls: a property-matched decoy set that the substrate beat 36 of 36 (p = 0.027), the library comparison that killed the library story, the pre-selection effect, and the box-volume effect. Those are small, checkable results about how the pipeline fails, and they are worth more than the hit list they replaced.</p>
-<p>The target work elsewhere in this repository is separate and does survive, in a narrower form than the literature claims: see <code>SUMMARY.md</code>.</p>
+<p>Not a drug. The controls: the substrate beat 36/36 property-matched decoys (p = 0.027), the library comparison killed the library story, pre-selection explained the hit rate, and the candidate count tracked box volume. Small, checkable results about how the pipeline fails — worth more than the hit list they replaced.</p>
+<p>The target work is separate and survives in a narrower form: see <code>SUMMARY.md</code>.</p>
 </body></html>

@@ -26,12 +26,12 @@ sys.path.insert(0, HERE)
 from mkhtml import CSS, render  # noqa: E402
 
 EXTRA = """
-@page { size: A4; margin: 11mm 13mm 11mm 13mm; }
-body { font-size: 8.7pt; line-height: 1.26; }
-h1 { font-size: 15pt; margin-bottom: 1pt; }
-h2 { font-size: 10.5pt; margin: 8pt 0 2pt 0; }
-p { text-align: left; margin-bottom: 3pt; }
-li { margin-bottom: 1pt; }
+@page { size: A4; margin: 16mm 16mm 14mm 16mm; }
+body { font-size: 10pt; line-height: 1.40; }
+h1 { font-size: 18pt; margin-bottom: 2pt; }
+h2 { font-size: 12pt; margin: 13pt 0 3pt 0; }
+p { text-align: left; margin-bottom: 4pt; }
+li { margin-bottom: 2pt; }
 """
 
 

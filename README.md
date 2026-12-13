@@ -54,6 +54,7 @@ in UGDH-high LUAD.
 | `SCREEN-FAILED.pdf` | the same page as a PDF, for anyone who will not open GitHub |
 | `RETROSPECTIVE.md` | what the process got right and wrong, and the rules worth keeping |
 | `CORRECTIONS.md` | every error found after publication, dated |
+| `arxiv/` | submission package: PDF, abstract, metadata, and what is missing |
 
 ## Reproducing
 

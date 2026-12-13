@@ -1,0 +1,21 @@
+Title:
+A virtual screen that measured its own failure: UXS1 in lung adenocarcinoma, a
+charge artifact, and a dependency without a prognosis
+
+Author:
+<fill in: your name, affiliation, email>. Nothing in the repository supplies this.
+Do not submit with a placeholder.
+
+Primary category:
+q-bio.QM
+
+Cross-list:
+q-bio.CB
+
+Comments:
+13 pages, 6 figures. Computational study; no wet-lab data. Code and data:
+https://github.com/mrfentmen/luad-uxs1-screen
+
+Licence:
+arXiv non-exclusive licence. Repository code and text are MIT; derived public
+data (DepMap, TCGA, CPTAC) keeps its sources' terms.
