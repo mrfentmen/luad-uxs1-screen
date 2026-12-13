@@ -1,0 +1,22 @@
+UGDH copy number as a biomarker, LUAD
+
+LUAD lines with copy number and dependency: 40
+
+| comparison | rho | p |
+|---|---:|---:|
+| UGDH mRNA vs UXS1 dependency | -0.552 | 3.23e-04 |
+| UGDH copy number vs dependency | -0.053 | 7.47e-01 |
+| UGDH copy number vs mRNA (sanity) | +0.210 | 2.05e-01 |
+
+CN distribution: median 3.00, min 2.00, max 6.00; most common values 3.00 (n=19), 2.00 (n=11), 4.00 (n=5), 5.00 (n=4)
+lines above 2.5 copies: 29; above 3: 10
+
+no gain (<= 2.5 copies), n=11: dependency -0.619
+gain    (> 2.5 copies), n=29: dependency -0.633
+difference -0.014; shuffle p 0.4714
+
+Stronger single marker by |rho|: mRNA
+
+Protein cannot be tested this way: DepMap 24Q4 has no cell-line
+proteomics, and CPTAC is tumours without CRISPR dependency.
+That is a data gap, not a negative result.

@@ -351,3 +351,37 @@ strong (p = 0.001). They are different sentences, and only the second one is a
 patient-selection claim.
 
 Files: `code/subtype_test.py`, `out/subtype_test.txt`.
+
+---
+
+## Copy number as a biomarker: no
+
+`code/ugdh_cnv.py`. If UGDH is going to select patients, a CNV panel would be
+cheaper and more stable than an RNA measurement. It was tested.
+
+40 LUAD lines carry both absolute copy number and a UXS1 dependency score.
+
+| comparison | rho | p |
+|---|---:|---:|
+| UGDH mRNA vs UXS1 dependency | -0.552 | 3.2e-04 |
+| UGDH copy number vs dependency | **-0.053** | 0.75 |
+| UGDH copy number vs mRNA | +0.210 | 0.21 |
+
+Copy number also has a degenerate distribution: median 3.0, with 19 lines at 3,
+11 at 2 and 10 above 3. Splitting at 2.5 gives dependency -0.633 (gain, n=29)
+against -0.619 (no gain, n=11), difference -0.014, shuffle p 0.47.
+
+Two things follow. UGDH expression in these lines is not driven by copy number
+(+0.21), and copy number carries no dependency signal at all. mRNA remains the
+marker.
+
+Note the mRNA rho here is -0.552 on 40 lines, not -0.591 on 51; that is the same
+correlation on a smaller subset, and the difference is the twenty lines without
+copy-number data.
+
+**Protein cannot be tested this way.** DepMap 24Q4 has no cell-line proteomics,
+and CPTAC is tumour tissue with no CRISPR dependency attached. No public dataset
+contains both, so "does UGDH protein predict dependency" is unanswerable with
+what exists. That is a data gap, not a negative result.
+
+Files: `code/ugdh_cnv.py`, `out/ugdh_cnv.txt`.
