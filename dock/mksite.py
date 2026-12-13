@@ -81,10 +81,10 @@ def main():
 
     os.makedirs(DOCS, exist_ok=True)
     for name in ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
-                 "email-nidetzky.txt"):
+                 "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip"):
         src = os.path.join(ROOT, name)
         if os.path.exists(src):
-            shutil.copy2(src, os.path.join(DOCS, name))
+            shutil.copy2(src, os.path.join(DOCS, os.path.basename(name)))
 
     page = f"""<!DOCTYPE html>
 <html lang="en"><head>
@@ -108,6 +108,7 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
     <a href="https://github.com/mrfentmen/luad-uxs1-screen">Code and data</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
     <a href="SCREEN-FAILED.pdf">Why the screen failed</a>
+    <a href="luad-uxs1-screen-source.zip">arXiv source</a>
     <a href="#retrospective">Retrospective</a>
     <a href="#corrections">Corrections</a>
   </div>

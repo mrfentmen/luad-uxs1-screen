@@ -16,11 +16,13 @@ set. The 8% allowance is for the handful of tokens a PDF extractor mangles
 
     python3 build_diff.py
 """
+import io
 import os
 import re
 import sys
 
 import pymupdf
+from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CHROME = os.path.join(ROOT, "MANUSCRIPT.pdf")
@@ -42,6 +44,36 @@ LIGATURES = {
     "\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi",
     "\ufb04": "ffl", "\ufb05": "ft", "\ufb06": "st", "\u00ad": "",
 }
+
+
+def figure_hashes(path):
+    """A perceptual hash per embedded image, in page order.
+
+    Byte hashes are useless here: Chrome and xdvipdfmx encode the same PNG
+    differently. A 16x16 luminance average hash survives re-encoding and still
+    notices a figure swapped for another.
+    """
+    doc = pymupdf.open(path)
+    hashes = []
+    for page in doc:
+    	for img in page.get_images(full=True):
+            try:
+                data = doc.extract_image(img[0])["image"]
+            except Exception:
+                continue
+            im = Image.open(io.BytesIO(data)).convert("L").resize((16, 16))
+            px = list(im.getdata())
+            mean = sum(px) / len(px)
+            bits = 0
+            for i, v in enumerate(px):
+                if v > mean:
+                    bits |= 1 << i
+            hashes.append(bits)
+    return hashes
+
+
+def hamming(a, b):
+    return bin(a ^ b).count("1")
 
 
 def words(text):
@@ -142,7 +174,21 @@ def main():
         print(f"FAIL figure parity: chrome {ms_imgs}, latex {tex_imgs}")
         bad.append(("figure parity", 0.0, "image counts differ", []))
     else:
-        print(f"figure parity: {ms_imgs} images in both")
+        hs = figure_hashes(CHROME)
+        ts = figure_hashes(TEX)
+        if len(hs) != len(ts):
+            print(f"FAIL figure hashes: {len(hs)} vs {len(ts)} extracted")
+            bad.append(("figure hashes", 0.0, "extraction mismatch", []))
+        else:
+            dist = [hamming(a, b) for a, b in zip(hs, ts)]
+            worst = max(dist) if dist else 0
+            if worst > 30:
+                print(f"FAIL figure pairing: worst distance {worst}/256 "
+                      f"across {len(dist)} images")
+                bad.append(("figure pairing", 0.0, f"distance {worst}", []))
+            else:
+                print(f"figure pairing: {len(dist)} images, worst distance "
+                      f"{worst}/256 (threshold 30)")
     if abs(ms_pages - tex_pages) > 3:
         print(f"FAIL page parity: chrome {ms_pages}, latex {tex_pages} (>3 apart)")
         bad.append(("page parity", 0.0, "page counts diverge", []))
