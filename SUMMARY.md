@@ -20,8 +20,12 @@ do not.**
   lines, 29 are badly hurt when UXS1 is removed. Normal cells shrug it off.
 - **A marker predicts which ones.** The protein UGDH makes the chemical that UXS1
   cleans up. Cells with a lot of UGDH depend on UXS1 much more: the top third
-  score −0.98, the bottom third −0.39. That is a big gap and it survives
-  statistical checks.
+  score −0.98, the bottom third −0.39. That is a big gap, it survives shuffled
+  controls, and it held again when the same data was rescored in a newer release.
+- **The same pattern shows up in bile-duct cancer.** Of 25 cancer types tested,
+  only lung and bile-duct cancer survived correction for multiple testing. That
+  second one rests on 22 cell lines and needs a second cohort before anyone
+  treats it as real.
 - **That is a way to pick patients.** Not "all lung cancer" — but a subgroup you
   can identify with an existing lab test.
 
@@ -34,8 +38,15 @@ do not.**
 - **"High UGDH means worse survival" does not reproduce.** In 497 patient tumours,
   high UGDH showed no survival difference at all (hazard ratio 0.90, and the data
   were strong enough to rule out anything above 1.23).
-- **"Lung cancer specifically needs UXS1" is weak.** Lung is the most dependent of
-  24 cancer types, but breast and colorectal are within 0.06 of it.
+- **"Lung cancer specifically needs UXS1" is weak on its own.** Lung is at or near
+  the top of 25 cancer types, but breast and ovarian cancer sit within 0.06 of it.
+- **Copy number is not a usable test.** UGDH copy number says nothing about who
+  depends on UXS1 (correlation −0.05). The marker has to be expression, not a DNA
+  test.
+- **KEAP1 mutation is a narrower cut.** The published mechanism says KEAP1 loss is
+  what raises UGDH. It does raise UGDH here, but 11 of the 17 UGDH-high lines are
+  KEAP1-normal and still dependent — selecting on KEAP1 would miss two thirds of
+  the group.
 
 ## What went wrong on the way, and why it matters
 

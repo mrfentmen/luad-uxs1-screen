@@ -1,0 +1,51 @@
+To:      bernd.nidetzky@tugraz.at
+Subject: One IC50 against recombinant human UXS1 — a testable 2026 claim
+
+Dear Professor Nidetzky,
+
+I am not writing to propose a collaboration. I am writing to ask for one
+measurement, and I would rather explain why it is worth your time than describe
+my project.
+
+Sui et al. (Advanced Science 2026, DOI 10.1002/advs.202510542) report
+plantainoside as a UXS1-targeting agent that sensitises lung adenocarcinoma cells
+to metformin. I went looking for the enzyme measurement behind that claim and
+could not find one: the evidence is docking plus viability. As far as I can tell
+no IC50 against recombinant human UXS1 has been published for any compound, which
+is where your 2012 JBC structure and mechanism work is the natural place to ask.
+
+I can supply the compound and pay for it; the blocker is the enzyme and the assay,
+not the money. The assay I would propose is the coupled HPLC one from the paper:
+50 mM KPi pH 8.0, 5 mM UDP-GlcA, 0.5 mM NAD+, UDP-xylose read at 262 nm, with UDP
+and NADH as internal weak positives and detergent and thiol counter-screens for
+the catechol. If your group expresses hUXS1 already, this is a plate, not a
+project.
+
+A negative result is a useful result here. It would retire a compound that other
+groups may otherwise spend months on, and I will report it either way.
+
+If an inhibitor of UXS1 already exists in your hands or in the literature I have
+missed, I would rather know that than run the assay.
+
+Attached: a two-page audit of the claim, and the one-page protocol.
+
+Kind regards,
+[your name]
+[your email]
+
+------------------------------------------------------------
+NOTES FOR THE SENDER (delete before sending)
+
+1. Nothing in this repository can send email. Copy the text above into a mail
+   client and send it yourself. It is here as a file so it can be forwarded,
+   pasted, or edited without hunting through OUTREACH.md.
+
+2. Attach two files:
+     AUDIT-2P.pdf   the two-page audit the letter promises
+     PROPOSAL.md    the one-page protocol and cost
+
+3. Replace [your name] and [your email]. Leaving placeholders in a real email is
+   the fastest way to be ignored.
+
+4. If the reply is "we do not have the assay", ask for a referral to whoever
+   does. The ask is small and referrals are cheap to give.

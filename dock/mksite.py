@@ -51,9 +51,10 @@ def main():
         body = body[body.index("</h1>") + 5:]
 
     os.makedirs(DOCS, exist_ok=True)
-    pdf_src = os.path.join(ROOT, "MANUSCRIPT.pdf")
-    if os.path.exists(pdf_src):
-        shutil.copy2(pdf_src, os.path.join(DOCS, "MANUSCRIPT.pdf"))
+    for name in ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "email-nidetzky.txt"):
+        src = os.path.join(ROOT, name)
+        if os.path.exists(src):
+            shutil.copy2(src, os.path.join(DOCS, name))
 
     page = f"""<!DOCTYPE html>
 <html lang="en"><head>
@@ -72,6 +73,8 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
   <h1>A virtual screen that measured its own failure</h1>
   <div class="links">
     <a href="MANUSCRIPT.pdf">Read the paper (PDF, 13 pages)</a>
+    <a href="AUDIT-2P.pdf">Two-page audit of the inhibitor claim</a>
+    <a href="email-nidetzky.txt">The email that asks for the assay</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen">Code and data</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
   </div>

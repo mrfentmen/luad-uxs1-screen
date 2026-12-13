@@ -123,12 +123,14 @@ Honest list. These are real defects, not disclaimers.
 2. **Only 53 LUAD lines.** Small. Lineage-average deltas are tiny: the largest in 17,916 genes is
    0.40, and the standard deviation of delta is 0.033. Subgroup effects — like SMARCA2, where 16 of 53
    lines are dependent but the median is ~0 — get flattened to nothing by an average.
-3. **KEAP1 mutation status was never used.** The UXS1 signal is subgroup-driven. I found it by luck of
-   ranking, not by testing it. The correct test is: does UXS1 dependency track KEAP1 mutation across
-   the 53 lines? That requires the mutation table and is not done here.
+3. **KEAP1 mutation status was not used in the screen.** The UXS1 signal is subgroup-driven and I
+   found it by luck of ranking. It has since been tested directly: KEAP1-mutant lines express more
+   UGDH (p = 0.040) but are only 8 of 51, and 11 of the 17 UGDH-high lines are KEAP1-wild-type and
+   still dependent (mean −0.944). See `out/cut_test.txt`.
 4. **Cell lines are not people.** No immune system, no tumour microenvironment, no stroma, decades of
    culture drift.
-5. **24Q4, not 26Q3.** Roughly two years behind the current release.
+5. **Two releases, one cohort.** The screen used 24Q4, the replication used 26Q3. Both are the same
+   cell lines rescored, so they rule out a release artefact and not a small-sample one.
 6. **No wet lab.** Nothing here was tested against a living cell.
 
 ---
@@ -152,9 +154,10 @@ Requires `pandas`, `numpy`, `scipy`. Runtime ~17 s on a laptop after download.
 
 ## 7. Next steps, in order of value
 
-1. **Test UXS1 properly.** Pull `OmicsSomaticMutations.csv` and check whether UXS1 dependency tracks
-   KEAP1/NFE2L2 mutation in the 53 lines. If it does, the pipeline independently confirmed a published
-   result. If it does not, the hit is a lineage artifact — and we would learn that honestly.
+1. **Test outside DepMap.** The KEAP1 question is answered (`cut_test.py`): the mutation is real but
+   selects a narrower group than UGDH. What is still missing is any cohort where dependency and
+   expression both exist outside these cell lines, or a second cholangiocarcinoma cohort — five were
+   checked and none publish RNA.
 2. **Fix the essential-gene filter.** Use DepMap's own `CRISPRInferredCommonEssentials.csv` instead of
    an arbitrary −0.4 cut. Recovers KRAS and the rest of that class.
 3. **Switch to per-line subgroup detection.** Mutation-stratified analysis finds SMARCA2-type
@@ -548,3 +551,28 @@ dependency. It says the repository has no patient-level evidence for the
 cholangiocarcinoma hit and should not imply one.
 
 Files: `code/ihch_cohort.py`, `out/ihch_cohort.txt`.
+
+---
+
+## Cholangiocarcinoma: why there is no second cohort
+
+The MSK intrahepatic cohorts were the obvious next test, so the public studies
+were checked for RNA.
+
+| study | samples | mRNA profile |
+|---|---:|---|
+| ihch_msk_2021 | 412 | none |
+| ihch_mskcc_2020 | 219 | none |
+| chol_icgc_2017 | 489 | none |
+| hccihch_pku_2019 | 173 | none |
+| chol_jhu_2013 | 40 | none |
+| chol_nccs_2013 | 15 | none |
+| **chol_tcga_gdc** | 51 | **mRNA TPM z-scores** |
+
+Every large cholangiocarcinoma cohort on cBioPortal is mutation and copy-number
+only. TCGA-CHOL is the only one with expression, and it has 35 usable samples. So
+the MSK cohort cannot test the split — not because the test failed, but because
+the data does not exist in public.
+
+That is the end of what public data can say about bile-duct cancer here. It stays
+a 22-line cell-line result with an expression-only echo in 35 tumours.
