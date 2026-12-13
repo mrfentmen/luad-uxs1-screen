@@ -88,6 +88,9 @@ jobs:
       # no numeric assertion can see it. This cannot see it either, but it does
       # fail when a document uses a code without ever naming the disease, which
       # is the shape most such slips take.
+      - name: The label checker itself still works
+        run: python code/label_audit.py --selftest
+
       - name: Disease codes are named in every document
         run: python code/label_audit.py --strict
 

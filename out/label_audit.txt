@@ -87,6 +87,10 @@ Disease-code audit
 | LUAD | 91 | Lung | Non-Small Cell Lung Cancer | Lung Adenocarcinoma |
 | PAAD | 64 | Pancreas | Pancreatic Adenocarcinoma | Pancreatic Adenocarcinoma |
 
+## Wrongly labelled codes
+
+None. No code is followed by another code's disease word.
+
 ## Flags
 
 None. Every code used in a document has a matching disease word.

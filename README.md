@@ -50,6 +50,7 @@ in UGDH-high LUAD.
 | `ASSAY-BRIEF.md` | the one plate that would settle the inhibitor question |
 | `FEP-PLAN.md` | what a real free-energy calculation would cost |
 | `OUTREACH.md` | the letters that would get the assay run |
+| `SCREEN-FAILED.md` | one page, plain words: why the docking screen failed |
 | `RETROSPECTIVE.md` | what the process got right and wrong, and the rules worth keeping |
 | `CORRECTIONS.md` | every error found after publication, dated |
 

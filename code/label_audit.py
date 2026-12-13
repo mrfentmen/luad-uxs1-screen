@@ -48,8 +48,55 @@ EXPECT = {
 }
 
 
+PAIR_RE = re.compile(r"\b([A-Z][A-Z0-9]{2,9})\s*(?:\(([^)]{2,45})\)|\s+([a-z][a-z-]{2,22})\b)")
+
+
+def bad_pairs(text):
+    """Find a code followed by another code's disease word.
+
+    "CCOV (colorectal)" is the error this looks for: a right code with a wrong
+    label. A parenthetical or a single following word is checked; table rows are
+    skipped because a table lists many codes under one heading.
+    """
+    out = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("|"):
+            continue
+        for m in PAIR_RE.finditer(line):
+            code, paren, word = m.group(1), m.group(2), m.group(3)
+            if code not in EXPECT:
+                continue
+            phrase = (paren or word or "").lower()
+            own = EXPECT[code]
+            if not phrase or any(w in phrase for w in own):
+                continue
+            for other, words in EXPECT.items():
+                if other == code:
+                    continue
+                if any(w in phrase for w in words):
+                    out.append(f"{code} labelled '{paren or word}' "
+                               f"({other} is '{words[0]}')")
+                    break
+    return out
+
+
 def main():
     strict = "--strict" in sys.argv
+    if "--selftest" in sys.argv:
+        cases = [
+            ("CCOV (colorectal)", True),
+            ("CCOV (ovarian)", False),
+            ("IHCH (intrahepatic cholangiocarcinoma)", False),
+            ("LUAD lung adenocarcinoma", False),
+            ("| CCOV | colorectal |", False),
+        ]
+        bad = 0
+        for text, want in cases:
+            got = bool(bad_pairs(text))
+            print(f"{'ok ' if got == want else 'FAIL'} {text!r} -> {got}")
+            bad += got != want
+        print(f"selftest: {len(cases) - bad}/{len(cases)} passed")
+        return 1 if bad else 0
     m = pd.read_csv(os.path.join(DATA, "Model_24Q4.csv"), low_memory=False)
     sub = m.dropna(subset=["OncotreeCode"])
     info = {}
@@ -66,6 +113,7 @@ def main():
 
     lines = ["Disease-code audit", ""]
     flags = []
+    pair_flags = []
     for path in sorted(glob.glob(os.path.join(ROOT, "*.md"))):
         name = os.path.basename(path)
         txt = open(path, encoding="utf-8").read()
@@ -82,6 +130,8 @@ def main():
             continue
         lines.append(f"## {name}")
         lines.append("")
+        for b in bad_pairs(scan):
+            pair_flags.append(f"{name}: {b}")
         lines.append("| code | n | lineage | primary disease | subtype |")
         lines.append("|---|---:|---|---|---|")
         for c in used:
@@ -94,6 +144,11 @@ def main():
                              f"says {' or '.join(want)}")
         lines.append("")
 
+    lines.append("## Wrongly labelled codes")
+    lines.append("")
+    lines.extend(f"- {p}" for p in pair_flags) if pair_flags else lines.append(
+        "None. No code is followed by another code's disease word.")
+    lines.append("")
     lines.append("## Flags")
     lines.append("")
     if flags:
@@ -110,10 +165,9 @@ def main():
         fh.write("\n".join(lines) + "\n")
     print("\n".join(lines))
     print(f"wrote {path}")
-    if strict and flags:
-        print(f"\nFAIL: {len(flags)} document(s) use a disease code without naming "
-              f"the disease. Read the sentence, then either fix the text or add "
-              f"the code's word.", file=sys.stderr)
+    if strict and (flags or pair_flags):
+        print(f"\nFAIL: {len(flags)} unnamed code(s), {len(pair_flags)} wrong "
+              f"label(s). Read the sentence, then fix the text.", file=sys.stderr)
         return 1
     return 0
 
