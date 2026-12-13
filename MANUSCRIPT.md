@@ -233,6 +233,10 @@ What survives is narrower and still worth having: UXS1 is a dependency in LUAD â
 "specifically a LUAD dependency" is a description of the mean difference, not a
 result that clears a family-wise bar.
 
+**And LUAD is first, but not by much.** Ranking every cancer type with at least
+eight lines: LUAD -0.633, then breast -0.603, colorectal -0.597, and IDC -0.580,
+all within 0.06. Whatever UXS1 is in LUAD, it is not unique to LUAD.
+
 The dependency is LUAD-enriched but not LUAD-wide. Named lines:
 
 | line | UXS1 Chronos |
@@ -261,6 +265,15 @@ Spearman with a 20,000-shuffle permutation p.
 | all lines (n=1,103) | UGDH | -0.258 | < 0.0001 |
 
 UGDH tertiles in LUAD: -0.388 (low) versus -0.977 (high).
+
+**The subset is testable, and it holds.** The low third averages -0.388, the high
+third -0.977, a difference of -0.589. Shuffling UGDH within LUAD 2,000 times puts
+the null difference at -0.005 (5th percentile -0.293), so p = 0.001; a one-sided
+Mann-Whitney gives 1.7e-4.
+
+This is the claim that survives everything else in this paper: not "UXS1 is a LUAD
+dependency", which is marginal, but "UXS1 is a dependency in UGDH-high LUAD",
+which is strong. They are different sentences and only the second one is earned.
 
 Both null rows are informative. UXS1's own expression says nothing about UXS1
 dependency, ruling out the expression-essentiality artefact. UGP2, one step

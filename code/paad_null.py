@@ -53,6 +53,7 @@ def main():
     X = np.nan_to_num(df.values.astype(np.float32), nan=0.0)
     V = (~np.isnan(df.values)).astype(np.float32)
     n, g = X.shape
+    n_genes = g          # the candidate loop below reuses `g` as a gene name
     n_sel = int(mask.sum())
     print(f"matrix {n} models x {g} genes; {LINEAGE} {n_sel} lines")
 
@@ -148,12 +149,12 @@ def main():
     lines += [
         f"{LINEAGE} selectivity null test (permutation, not a rank test)",
         f"",
-        f"lines: {n_sel} {LINEAGE}, {n - n_sel} others; genes {g}",
+        f"lines: {n_sel} {LINEAGE}, {n - n_sel} others; genes {n_genes}",
         f"shuffles: {N_SHUFFLE}, seed {SEED}",
         f"",
         f"{TARGET} observed delta {d:+.4f} ({pct:.1f}th percentile)",
         f"{TARGET} alone under shuffling: p {p_t:.4f}",
-        f"family-wise p (best of all {g} genes per shuffle): "
+        f"family-wise p (best of all {n_genes} genes per shuffle): "
         f"{p_fw:.4f}" + (" (0 observed, floor 1/%d)" % N_SHUFFLE if p_fw == 0 else ""),
         f"",
         "null distribution of the best gene per shuffle:",
