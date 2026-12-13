@@ -91,6 +91,9 @@ jobs:
       - name: Documents that repeat a number agree on it
         run: python code/cross_doc.py
 
+      - name: The arXiv package matches the manuscript
+        run: python code/arxiv_audit.py
+
       - name: The label checker itself still works
         run: python code/label_audit.py --selftest
 

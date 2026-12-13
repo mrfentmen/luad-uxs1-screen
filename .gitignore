@@ -22,6 +22,10 @@ dock/*
 !dock/cptac/
 !dock/contacts/
 
+# Downloaded TeX engine (49 MB): a tool, not a source file. Re-fetch per
+# arxiv/README.md when you need to rebuild the .tex.
+tools/
+
 # Python
 __pycache__/
 *.pyc

@@ -1,15 +1,28 @@
 # arXiv submission package
 
-What is here, what arXiv needs, and what is missing. Read the last section before
-uploading anything.
+What is here, how it was built, and what a human still has to do.
 
 ## Files
 
 | file | purpose |
 |---|---|
-| `luad-uxs1-screen.pdf` | the manuscript, same file as `MANUSCRIPT.pdf` at the repository root |
+| `luad-uxs1-screen.tex` | LaTeX source, generated from `MANUSCRIPT.md` by `dock/mktex.py` |
+| `luad-uxs1-screen.pdf` | the compiled source, 12 pages, built by `tectonic` |
+| `figures/` | the six figure PNGs, copied from `../figures/` |
 | `abstract.txt` | the abstract as plain text, for the submission form |
 | `metadata.txt` | title, author field, category, comments, licence note |
+
+## How it was built
+
+No TeX was installed on the machine. Homebrew's `tectonic` formula failed on this
+macOS version (`brotli: undefined method 'manifest_sha256'`), so the release binary
+was downloaded into `tools/` and used directly:
+
+    python3 dock/mktex.py
+    tools/tectonic -X compile arxiv/luad-uxs1-screen.tex
+
+`mktex.py` converts only the Markdown subset the manuscript uses. It is not a
+general converter. Re-run both commands after any edit to `MANUSCRIPT.md`.
 
 ## Submission settings
 
@@ -17,52 +30,42 @@ uploading anything.
   computational audit, not a biology result.
 - **Cross-list:** `q-bio.CB` (Cell Behavior), because the dependency data are
   cell-line data.
-- **Licence:** arXiv's non-exclusive licence is fine; the repository is MIT for
-  code and text, with a data-terms note. State the data terms in the comments
-  field if arXiv allows the length.
-- **Author:** one author, your name and affiliation. Nothing in the repository
-  supplies these; fill them in yourself. Do not submit with a placeholder.
-- **Comments field:** "13 pages, 6 figures. Computational study; no wet-lab data.
+- **Licence:** arXiv's non-exclusive licence. Repository code and text are MIT;
+  derived public data keeps its sources' terms.
+- **Author:** fill in `AUTHORS.md`, then `arxiv/metadata.txt` and the `\author{}`
+  line of the `.tex`. The build currently prints "Author to be supplied" so the
+  omission is visible on page 1 rather than hidden.
+- **Comments field:** "12 pages, 6 figures. Computational study; no wet-lab data.
   Code and data: https://github.com/mrfentmen/luad-uxs1-screen"
 
-## What is ready
+## What is checked automatically
 
-- The PDF is the same 13-page file served on the site, with the corrections
-  section included, so the submission and the public copy cannot diverge.
-- The abstract is a separate text file because arXiv asks for it pasted into a
-  form, not extracted from the PDF.
-- Every number in the PDF is asserted in CI (`code/ci_assert.py`,
-  `code/cross_doc.py`).
+`code/arxiv_audit.py`, run in CI:
 
-## What is missing, and it is the important part
+- every number in `abstract.txt` appears in `MANUSCRIPT.md`
+- the metadata title is the manuscript title
+- no author email has been invented
+- the package PDF's page count matches what the README claims
+- the `.tex` exists and carries the right title
 
-**arXiv needs LaTeX source for most categories.** This machine has no LaTeX, no
-pandoc and no TeX Live, and the manuscript is Markdown rendered to HTML and then
-to PDF by Chrome. Uploading the PDF alone is accepted in a minority of cases and
-can be rejected or returned by the moderators.
+## What a human still has to do
 
-To produce source you need one of:
+1. Fill `AUTHORS.md`, then the `.tex` and `metadata.txt`. An arXiv submission with
+   a blank author is rejected.
+2. Read the `.tex` before uploading. It is generated: the prose and tables are
+   faithful, but the LaTeX is plain `article` with `[H]` floats, not a polished
+   journal layout.
+3. Decide whether the corrections section (§7) belongs in a preprint. It refers
+   to the repository and to earlier drafts. Removing it is defensible; keeping it
+   is the point of the paper.
+4. Check the data-terms sentence against DepMap, TCGA and CPTAC terms.
 
-1. **LaTeX installed** (`tectonic` or TeX Live), plus a conversion of
-   `MANUSCRIPT.md` to `.tex`. The tables and figures are simple; the two-column
-   layout is not.
-2. **arXiv's PDF-only route**, if the category allows it. Check the category's
-   help page before uploading; do not assume.
-3. **A manual port** in Overleaf, using the PDF as the reference output.
+## Known limitations of the build
 
-Until one of those is done, this package is a PDF plus metadata, not a finished
-submission. Saying otherwise would be the same mistake the docking screen made:
-a file that looks like the deliverable.
-
-## Before you upload
-
-1. Fill in the author field in `metadata.txt` and in the PDF, which currently has
-   no author. An arXiv submission with a blank author is rejected.
-2. Decide whether the corrections section (§7) belongs in a preprint. It refers to
-   the repository and to earlier drafts. It is unusual in a preprint and entirely
-   normal in a lab notebook; if you remove it, keep `CORRECTIONS.md` in the repo.
-3. Check the data-terms sentence in the licence note against the terms of DepMap,
-   TCGA and CPTAC. The repository note says derived public data keeps its
-   sources' terms.
-4. Rebuild the PDF (`python3 dock/mkhtml.py`, Chrome, `stamp_pdf.py`,
-   `proof_pdf.py`) if anything above changes it.
+- Pagination differs from the Chrome-rendered `MANUSCRIPT.pdf` (12 pages against
+  13) because LaTeX sets type differently. The content is the same source.
+- Tectonic prints underfull-hbox warnings in the two-column data table. They are
+  cosmetic; the build has no overfull boxes.
+- The converter escapes LaTeX specials, so a literal `$` in the prose will appear
+  as `\$` rather than starting maths. Nothing in this manuscript needs maths mode
+  beyond the symbols already mapped.
