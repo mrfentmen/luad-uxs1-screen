@@ -38,7 +38,7 @@ in UGDH-high LUAD.
 | file | what it is |
 |---|---|
 | `SUMMARY.md` | plain-language version, no jargon, five minutes |
-| `MANUSCRIPT.pdf` | the whole thing, 12 pages, figures included |
+| `MANUSCRIPT.pdf` | the whole thing, 13 pages, figures included |
 | `MANUSCRIPT.docx` | same, editable |
 | `MANUSCRIPT.md` | source text |
 | `EVIDENCE-AUDIT.md` | the two published claims, audited against their own evidence |

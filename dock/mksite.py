@@ -71,7 +71,7 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
   <div class="kicker">Computation only &middot; no wet lab</div>
   <h1>A virtual screen that measured its own failure</h1>
   <div class="links">
-    <a href="MANUSCRIPT.pdf">Read the paper (PDF, 12 pages)</a>
+    <a href="MANUSCRIPT.pdf">Read the paper (PDF, 13 pages)</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen">Code and data</a>
     <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
   </div>
