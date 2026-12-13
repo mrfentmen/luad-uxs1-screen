@@ -335,6 +335,14 @@ not the right grouping, what is?
 LUAD is first of 24 cancer types with at least eight lines. It is also within
 0.06 of three others. "LUAD-specific" overstates what the data say.
 
+(An earlier draft of the manuscript listed CCOV as "colorectal". CCOV is ovarian
+epithelial tumour; IDC and BRCA are both breast. The sentence has been corrected
+in place, which is why the PDF was rebuilt.)
+
+This section uses a mean effect and an eight-line floor. The pan-lineage section
+later uses a rank correlation and a fifteen-line floor, and there LUAD is second
+of 25. Both are true; the threshold decides the ranking.
+
 ### Is there a dependent subtype inside LUAD?
 
 Splitting the 51 lines with UGDH expression at the tertiles:

@@ -234,8 +234,11 @@ What survives is narrower and still worth having: UXS1 is a dependency in LUAD â
 result that clears a family-wise bar.
 
 **And LUAD is first, but not by much.** Ranking every cancer type with at least
-eight lines: LUAD -0.633, then breast -0.603, colorectal -0.597, and IDC -0.580,
-all within 0.06. Whatever UXS1 is in LUAD, it is not unique to LUAD.
+eight lines: LUAD -0.633, then BRCA -0.603, CCOV (ovarian) -0.597, and IDC (also
+breast) -0.580, all within 0.06. Whatever UXS1 is in LUAD, it is not unique to
+LUAD. A stricter run, restricted to types with at least fifteen lines and ranked
+by rank correlation, puts LUAD second of 25 behind cholangiocarcinoma, so the
+"first" in this table is a function of the threshold.
 
 The dependency is LUAD-enriched but not LUAD-wide. Named lines:
 
