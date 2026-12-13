@@ -1,0 +1,24 @@
+Cholangiocarcinoma in patients: what TCGA can and cannot say
+
+samples with UGDH and UXS1 mRNA: 35
+with survival data: 35
+
+**Co-expression.** Both genes feed the same UDP-sugar pool, so they
+should move together.
+
+rho(UGDH, UXS1) = +0.391, p = 2.01e-02, n = 35
+
+**Survival.** Median split on UGDH expression.
+
+| group | n | events | median OS (months) |
+|---|---:|---:|---:|
+| UGDH high | 17 | 8 | 10.8 |
+| UGDH low | 18 | 10 | 19.6 |
+
+log-rank chi2 = 0.00, p = 0.945
+
+**What this is not.** No public cholangiocarcinoma cohort has a
+CRISPR dependency score, so the actual claim - that UGDH-high tumours
+need UXS1 - is untested in patients. Co-expression and survival are
+surrogates. A null here would not refute the cell-line result; a hit
+would not confirm it.

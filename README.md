@@ -38,6 +38,8 @@ in UGDH-high LUAD.
 | file | what it is |
 |---|---|
 | `SUMMARY.md` | plain-language version, no jargon, five minutes |
+| `AUDIT-2P.pdf` | two pages on the inhibitor claim, attached to the email |
+| `email-nidetzky.txt` | the letter, ready to paste and send |
 | `MANUSCRIPT.pdf` | the whole thing, 13 pages, figures included |
 | `MANUSCRIPT.docx` | same, editable |
 | `MANUSCRIPT.md` | source text |

@@ -514,3 +514,37 @@ does not make a 22-line result into a robust one, and the honest summary stays
 "needs an external cohort".
 
 Files: `code/replicate_26q3.py`, `out/replicate_26q3.txt`.
+
+---
+
+## Cholangiocarcinoma in patients: co-expression yes, survival no
+
+`code/ihch_cohort.py`, TCGA-CHOL via cBioPortal (study `chol_tcga_gdc`).
+
+**The claim cannot be tested in patients.** No public cholangiocarcinoma cohort
+has a CRISPR dependency score, so "UGDH-high tumours need UXS1" stays a cell-line
+result. What can be tested is weaker, and both tests were run.
+
+35 samples carry UGDH and UXS1 mRNA with survival follow-up.
+
+| test | result |
+|---|---|
+| co-expression, rho(UGDH, UXS1) | **+0.391**, p = 0.020 |
+| median OS, UGDH high (n=17) | 10.8 months |
+| median OS, UGDH low (n=18) | 19.6 months |
+| log-rank, high vs low | chi2 = 0.00, **p = 0.945** |
+
+The two genes move together, which is what a shared UDP-sugar pathway predicts.
+Survival does not separate: the median difference looks large but the curves cross,
+and the log-rank is the test that accounts for that. So UGDH is not a prognostic
+marker in this cohort at this size.
+
+The log-rank function was checked against synthetic data before being trusted:
+fully separated groups give chi2 = 21.8 (p = 3e-06), identical groups give 0. The
+null here is real, not a bug.
+
+**Read this as a limit, not a result.** n=35, one cohort, expression-only, no
+dependency. It says the repository has no patient-level evidence for the
+cholangiocarcinoma hit and should not imply one.
+
+Files: `code/ihch_cohort.py`, `out/ihch_cohort.txt`.

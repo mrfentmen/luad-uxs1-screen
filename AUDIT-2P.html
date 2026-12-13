@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Audit: is plantainoside an inhibitor of UXS1?</title>
+<style>
+@page { size: A4; margin: 17mm 15mm 18mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: Georgia, "Times New Roman", serif; font-size: 10pt;
+       line-height: 1.42; color: #111; max-width: 100%; margin: 0; }
+h1 { font-size: 17pt; line-height: 1.2; margin: 0 0 10pt 0; font-weight: 700; }
+h2 { font-size: 12.5pt; margin: 18pt 0 6pt 0; padding-bottom: 2pt;
+     border-bottom: 0.6pt solid #bbb; page-break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 12pt 0 4pt 0; page-break-after: avoid; }
+p { margin: 0 0 6pt 0; text-align: justify; }
+p.cap { font-size: 8.4pt; color: #333; text-align: left; margin: 3pt 0 12pt 0; }
+strong { font-weight: 700; }
+code { font-family: Menlo, monospace; font-size: 8.3pt; background: #f4f4f4;
+       padding: 0 1.5pt; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt;
+        margin: 4pt 0 10pt 0; page-break-inside: avoid; }
+th { text-align: left; background: #f0f0f0; border-bottom: 0.8pt solid #888;
+     font-weight: 600; }
+th, td { padding: 2.6pt 5pt; border-bottom: 0.4pt solid #ddd;
+         vertical-align: top; }
+figure { margin: 8pt 0 10pt 0; page-break-inside: avoid; break-inside: avoid; }
+figure img { width: 100%; border: 0.4pt solid #ddd; }
+figcaption { font-size: 8.4pt; color: #333; margin-top: 3pt; }
+blockquote { margin: 6pt 0; padding: 2pt 0 2pt 9pt; border-left: 2.5pt solid #bbb;
+             color: #333; font-size: 9.4pt; }
+ul, ol { margin: 0 0 6pt 0; padding-left: 16pt; }
+li { margin: 0 0 2.5pt 0; }
+hr { border: 0; border-top: 0.5pt solid #ccc; margin: 14pt 0; }
+.title-note { font-size: 9pt; color: #555; margin-bottom: 14pt; }
+
+body { font-size: 9.6pt; line-height: 1.38; }
+h1 { font-size: 15pt; margin-bottom: 12pt; }
+h2 { font-size: 11pt; margin: 13pt 0 5pt 0; }
+table { font-size: 8pt; }
+</style></head>
+<body>
+<h1>Two pages: is plantainoside an inhibitor of UXS1?</h1>
+<h2>The claim</h2>
+<p>Sui et al., <em>Advanced Science</em> 2026 (DOI 10.1002/advs.202510542), "Targeting UXS1-Dependent Glucuronate Detoxification Potentiates Metformin's Anti-Tumor Efficacy in Lung Adenocarcinoma", report that a natural product found by virtual screening binds UXS1 and makes lung adenocarcinoma cells and tumours more sensitive to metformin.</p>
+<h2>What the paper measured</h2>
+<ol><li>A virtual screen of a compound library against a UXS1 structure.</li><li>Docking poses for the named compound.</li><li>Cell viability, synergy, organoid and xenograft growth with compound plus metformin.</li></ol>
+<h2>What the paper did not measure</h2>
+<p><strong>Enzyme activity.</strong> No IC50, no kcat, no binding affinity against recombinant UXS1 appears in the paper. The compound is described as "UXS1-targeting" on the strength of docking, and docking alone cannot establish that a molecule inhibits an enzyme — a pose is a hypothesis, not a measurement.</p>
+<p>The distinction matters. A viability effect with metformin can arise from hundreds of mechanisms that have nothing to do with UXS1: off-target toxicity, altered nucleotide pools, metformin uptake, or the compound precipitating in the well. Only an enzyme assay separates "inhibits UXS1" from "kills cells alongside metformin".</p>
+<h2>What was checked here, independently</h2>
+<p>Six sources account for the published work on this enzyme:</p>
+<table><thead><tr><th>source</th><th>finding</th><th>inhibitor?</th></tr></thead><tbody><tr><td>Eixelsberger et al., <em>JBC</em> 2012</td><td>1.26 Å human UXS1 structure and mechanism; inhibitors named as future work</td><td>no</td></tr><tr><td>Gebru et al., <em>Cancer Res</em> 2025;85:4806</td><td>KEAP1–NRF2–UGDH–UXS1 dependency in lung cancer</td><td>no</td></tr><tr><td><em>Nature</em> 2025 (s41586-025-09397-x)</td><td>TGDS makes a metabolite that reactivates UXS1</td><td>no</td></tr><tr><td>FEBS Letters 2026 (Nidetzky group)</td><td>Ile181Asn variant loses activity through instability</td><td>no</td></tr><tr><td>Sui et al., <em>Adv Sci</em> 2026</td><td>docking, synergy, xenografts</td><td><strong>no IC50</strong></td></tr><tr><td>UDP-2F-glucuronic acid, 2011</td><td>fluoro substrate analogue inhibits the <em>plant</em> enzyme</td><td>substrate analogue</td></tr></tbody></table>
+<p>No IC50 against recombinant human UXS1 has been published for any compound. The only enzyme-level inhibition in the literature is a substrate analogue against a plant enzyme.</p>
+<h2>What this audit does not prove</h2>
+<ul><li>It does not show the compound is inactive. That requires the assay.</li><li>It does not accuse the authors of anything. Docking-first papers are normal, and a viability result can be real even if the mechanism is wrong.</li><li>Absence of a published IC50 is not proof that none exists. Industrial programmes do not publish negatives, and the compound may be described in a patent.</li></ul>
+<h2>The one experiment that settles it</h2>
+<p>Recombinant human UXS1, the coupled HPLC assay (50 mM KPi pH 8.0, 5 mM UDP-GlcA, 0.5 mM NAD+, UDP-xylose read at 262 nm), ten compound concentrations from 0.1 nM to 100 µM.</p>
+<p>Controls that decide whether a result means anything:</p>
+<ol><li><strong>UDP</strong> — known weak inhibitor, 29% activity remaining.</li><li><strong>NADH</strong> — 34% remaining. If both behave, detection works.</li><li><strong>Detergent counter-screen</strong> (0.01% Triton X-100) — a bis-catechol that shifts more than 3-fold is an aggregator, not an inhibitor.</li><li><strong>Thiol pre-incubation</strong> — a catechol that is abolished by 1 mM DTT or cysteine is reacting covalently and non-specifically.</li></ol>
+<p><strong>Decision rule, stated before the run:</strong> IC50 &lt; 10 µM, stable across detergent, not abolished by thiol, and the result is worth following. Anything else is reported as a negative and the compound is retired.</p>
+<h2>Why this is worth a letter</h2>
+<p>The compound has two structural liabilities that make a false positive likely: a catechol (PAINS catechol_A, 92 hits in the standard set) and a Michael acceptor. Those are reasons to expect failure, not proof of it, which is exactly why the assay decides and the argument does not.</p>
+<p>Cost of the decisive experiment is roughly $300 for the compound plus the enzyme, which an academic group that already expresses hUXS1 removes almost entirely.</p>
+<h2>Bottom line</h2>
+<p>A compound named as a UXS1 inhibitor has no enzyme-level evidence behind it, and the only assay that would supply that evidence has not been run. That is a one-plate gap, not a research programme.</p>
+</body></html>
