@@ -294,6 +294,17 @@ UGDH-high lines, 6 are KEAP1-mutant and 11 are KEAP1-wild-type yet still average
 -0.944. Selecting on KEAP1 would miss two thirds of the dependent group that UGDH
 finds. UGDH is the broader marker here, not the better mechanism.
 
+**It is not a pan-cancer marker.** The same split, applied to 25 cancer types
+with at least 15 lines, leaves two standing after Bonferroni correction across the
+25: LUAD (-0.591) and intrahepatic cholangiocarcinoma (n=22, -0.641, corrected
+p = 0.025). The intermediate cancers trend without surviving (LUSC -0.513, SCLC
+-0.487, BRCA -0.480, corrected p = 1). Pooled over all 1,084 lines, UGDH still
+predicts dependency in KEAP1-wild-type cells (n=1,065, rho -0.253, p = 4.9e-17)
+but far more weakly than in KEAP1-mutant ones (n=19, rho -0.711). The mutation
+does not explain the whole signal, and the wild-type signal is too weak to select
+on. The bile-duct hit is one of 25 tests and needs replication before anyone
+reads it as a second indication.
+
 Both null rows are informative. UXS1's own expression says nothing about UXS1
 dependency, ruling out the expression-essentiality artefact. UGP2, one step
 upstream, says nothing either, so the signal is the UDPGA-generating step rather

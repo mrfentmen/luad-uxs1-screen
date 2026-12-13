@@ -441,3 +441,45 @@ group that UGDH finds. UGDH is the broader marker; KEAP1 may be the better
 mechanism. Those are different claims and the data support only the first.
 
 Files: `code/cut_test.py`, `out/cut_test.txt`.
+
+---
+
+## The split is tissue-specific: LUAD and cholangiocarcinoma, nothing else
+
+`code/pan_lineage.py`. If the UGDH split works in every tissue, "LUAD" is an
+accident of where the search started. It does not.
+
+25 cancer types with at least 15 lines, 1,084 lines total. Bonferroni across the
+25 types.
+
+| cancer type | n | rho | split delta | perm p | Bonferroni p |
+|---|---:|---:|---:|---:|---:|
+| IHCH | 22 | -0.641 | -0.625 | 0.001 | **0.025** |
+| LUAD | 51 | -0.591 | -0.463 | <0.001 | **<0.001** |
+| DLBCLNOS | 15 | -0.550 | -0.163 | 0.067 | 1.0 |
+| LUSC | 20 | -0.513 | -0.291 | 0.067 | 1.0 |
+| SCLC | 25 | -0.487 | -0.235 | 0.042 | 1.0 |
+| BRCA | 18 | -0.480 | -0.322 | 0.071 | 1.0 |
+| COAD | 46 | -0.366 | -0.177 | 0.015 | 0.38 |
+| PAAD | 43 | -0.363 | -0.287 | 0.003 | 0.075 |
+
+Two of 25 survive. LUAD is rank 2 by rho, behind intrahepatic
+cholangiocarcinoma.
+
+### KEAP1 does not explain the whole signal
+
+| group | n | rho(UGDH, dependency) | p |
+|---|---:|---:|---:|
+| KEAP1 mutant | 19 | -0.711 | 6.5e-04 |
+| KEAP1 wild type | 1,065 | -0.253 | 4.9e-17 |
+
+Both are significant, the mutant group far more strongly. So UGDH tracks the
+pathway even without the mutation, but at an effect size too weak to select
+patients on. The mutation is not the whole story and UGDH expression is not the
+same cut.
+
+**What is genuinely new here:** intrahepatic cholangiocarcinoma, n=22, rho -0.641.
+It is one hit out of 25 tests and needs replication before anyone treats it as a
+second indication.
+
+Files: `code/pan_lineage.py`, `out/pan_lineage.txt`.

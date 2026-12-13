@@ -47,6 +47,22 @@ jobs:
           cp dock/depmap/Model.csv data/Model_24Q4.csv
           ls -la data/
 
+      # 148 MB, cached on the file id. Needed by the cut test (KEAP1 status) and by
+      # the pan-lineage cross-check.
+      - name: Cache the damaging-mutation matrix
+        uses: actions/cache@v4
+        with:
+          path: data/OmicsSomaticMutationsMatrixDamaging.csv
+          key: depmap-24q4-mutations-51065747
+
+      - name: Fetch the mutation matrix if not cached
+        run: |
+          if [ ! -s data/OmicsSomaticMutationsMatrixDamaging.csv ]; then
+            curl -fL --retry 3 --retry-delay 5 \
+              -o data/OmicsSomaticMutationsMatrixDamaging.csv \
+              https://ndownloader.figshare.com/files/51065747
+          fi
+
       - name: Dependency screen (PAAD)
         run: python code/selective_deps.py PAAD
 
@@ -58,6 +74,12 @@ jobs:
 
       - name: Subtype test
         run: python code/subtype_test.py
+
+      - name: Cut test and KEAP1
+        run: python code/cut_test.py
+
+      - name: Pan-lineage check
+        run: python code/pan_lineage.py
 
       - name: Check the published numbers
         run: python code/ci_assert.py

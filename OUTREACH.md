@@ -232,3 +232,44 @@ structure and kinetics, and they are the group most likely to answer.
 **What sending this actually requires.** Nothing here can send email. These are
 addresses and angles, and the letters above are the drafts. A person has to press
 send, and should attach `EVIDENCE-AUDIT.md` and `ASSAY-BRIEF.md` first.
+
+---
+
+## Email D: Nidetzky, TU Graz — the one worth sending first
+
+**To:** bernd.nidetzky@tugraz.at
+**Subject:** One IC50 against recombinant human UXS1 — a testable 2026 claim
+
+Dear Professor Nidetzky,
+
+I am not writing to propose a collaboration. I am writing to ask for one
+measurement, and I would rather explain why it is worth your time than describe
+my project.
+
+A 2026 paper reports plantainoside D as a UXS1 inhibitor that sensitises lung
+adenocarcinoma cells to metformin. I went looking for the enzyme measurement
+behind that claim and could not find one: the evidence is docking plus viability.
+As far as I can tell no IC50 against recombinant human UXS1 has been published for
+any compound, which is where your 2012 JBC structure and mechanism work is the
+natural place to ask.
+
+I can supply the compound and pay for it; the blocker is the enzyme and the assay,
+not the money. The assay I would propose is the coupled HPLC one from the paper:
+50 mM KPi pH 8.0, 5 mM UDP-GlcA, 0.5 mM NAD+, UDP-xylose read at 262 nm, with UDP
+and NADH as internal weak positives and detergent and thiol counter-screens for
+the catechol. If your group expresses hUXS1 already, this is a plate, not a
+project.
+
+A negative result is a useful result here. It would retire a compound that other
+groups may otherwise spend months on, and I will report it either way.
+
+If an inhibitor of UXS1 already exists in your hands or in the literature I have
+missed, I would rather know that than run the assay.
+
+Attached: a two-page audit of the claim, and the one-page protocol.
+
+Kind regards,
+[your name]
+
+**Why this is the first letter:** they have the enzyme, the assay and the
+mechanism, and the ask is one plate. The other two letters ask for more.

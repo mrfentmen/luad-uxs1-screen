@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assert that the analyses still produce the numbers the documents quote.
 
-Run after the four analysis scripts. Fails loudly if a published figure has
+Run after the six analysis scripts. Fails loudly if a published figure has
 drifted, which is the only thing that makes a CI job here worth having: the code
 running proves nothing, and the tables are what people read.
 
@@ -69,6 +69,29 @@ def main():
     num(r"shuffle UGDH within LUAD \(\d+ draws\): p ([\d.]+)", s,
         "UGDH split shuffle p ~0.001", 0.0, 0.01)
     check("high third below low third", "difference (high - low): -0." in s)
+
+    print("Cut test")
+    s = text("cut_test.txt")
+    num(r"\| median \| 26 \| 26 \| [+-][\d.]+ \| [+-][\d.]+ \| ([+-][\d.]+) \|", s,
+        "median split delta ~ -0.43", -0.50, -0.36)
+    num(r"\| quartile \| 13 \| 13 \| [+-][\d.]+ \| [+-][\d.]+ \| ([+-][\d.]+) \|", s,
+        "quartile split delta ~ -0.64", -0.70, -0.58)
+    check("UGDH is still the best of six scores", "Best of the six: UGDH" in s)
+    num(r"Max-statistic shuffle p = ([\d.]+)", s, "best-of-six p < 0.01", 0.0, 0.01)
+    m = re.search(r"lines that are both UGDH-high and KEAP1-mutant: (\d+) of (\d+)", s)
+    check("KEAP1 overlap 6 of 17",
+          bool(m) and m.group(1) == "6" and m.group(2) == "17",
+          "" if m else "(line not found)")
+    num(r"UGDH-high but KEAP1-WT: ([+-][\d.]+)", s,
+        "UGDH-high/KEAP1-WT still dependent", -1.10, -0.80)
+
+    print("Pan-lineage")
+    s = text("pan_lineage.txt")
+    check("only IHCH and LUAD survive correction",
+          "types surviving Bonferroni: 2 (IHCH, LUAD)" in s)
+    check("LUAD is rank 2 of 25", "rank 2 of 25" in s)
+    num(r"KEAP1 wild type: n=\d+, rho\(UGDH, dependency\) ([+-][\d.]+)", s,
+        "UGDH signal outside KEAP1 mutants", -0.35, -0.15)
 
     print(f"\n{CHECKS} checks, {len(FAILURES)} failures")
     if FAILURES:
