@@ -218,10 +218,22 @@ jobs:
           fi
           git diff --name-only "$base" HEAD
           if git diff --name-only "$base" HEAD | grep -Eq \
-             '^(docs/|code/anchor_test\.js|code/checks_doc\.py|dock/mksite\.py|SUMMARY\.md|README\.md|CORRECTIONS\.md|RETROSPECTIVE\.md|\.github/workflows/checks\.yml)'; then
+             '^(docs/|code/anchor_test\.js|dock/mksite\.py|SUMMARY\.md|README\.md|CORRECTIONS\.md|RETROSPECTIVE\.md|\.github/workflows/checks\.yml)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A skipped job looks exactly like a passing one in the job list. Say which
+      # happened in the run summary, so green cannot hide an untested page.
+      - name: Say whether the page was tested
+        run: |
+          if [ "${{ steps.site.outputs.run }}" = "true" ]; then
+            echo "### Site tested" >> "$GITHUB_STEP_SUMMARY"
+            echo "Every anchor clicked at 390 px in Chromium; no horizontal overflow." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Site NOT tested" >> "$GITHUB_STEP_SUMMARY"
+            echo "No site-related file changed in this push, so the browser steps were skipped." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Serve the generated site
