@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
@@ -75,6 +76,12 @@ def index_bad(base, names):
     return fragment_bad(parts(show.stdout), new, names)
 
 
+def missing_sources(html, base=ROOT):
+    """Part markers that name a file the repository does not have."""
+    return sorted({src for src, _ in parts(html).values()
+                   if not os.path.exists(os.path.join(base, src))})
+
+
 def unexplained(names, pairs):
     """Every changed docs/ file whose own source did not change."""
     bad = []
@@ -100,9 +107,10 @@ def table(pairs):
 
 
 def selftest():
-    old = parts("<p>head</p>\n"
-                "<!-- part: body from SUMMARY.md --><p>one</p>\n"
-                "<!-- part: corrections from CORRECTIONS.md --><p>two</p>\n")
+    sample = ("<p>head</p>\n"
+              "<!-- part: body from SUMMARY.md --><p>one</p>\n"
+              "<!-- part: corrections from CORRECTIONS.md --><p>two</p>\n")
+    old = parts(sample)
     body = parts("<p>head</p>\n"
                  "<!-- part: body from SUMMARY.md --><p>ONE</p>\n"
                  "<!-- part: corrections from CORRECTIONS.md --><p>two</p>\n")
@@ -132,7 +140,12 @@ def selftest():
     for names, want in flat:
         got = len(unexplained(names, pairs))
         assert got == want, f"{names}: got {got} unexplained, want {want}"
-    print(f"selftest ok ({len(cases) + len(flat)} cases)")
+
+    # Every part marker must name a file that exists on disk.
+    with tempfile.TemporaryDirectory() as tmp:
+        open(os.path.join(tmp, "SUMMARY.md"), "w").close()
+        assert missing_sources(sample, tmp) == ["CORRECTIONS.md", "dock/mksite.py"]
+    print(f"selftest ok ({len(cases) + len(flat) + 1} cases)")
 
 
 def main():
@@ -142,6 +155,14 @@ def main():
     if "--selftest" in sys.argv:
         selftest()
         return
+    index = os.path.join(ROOT, INDEX)
+    if os.path.exists(index):
+        with open(index, encoding="utf-8") as fh:
+            missing = missing_sources(fh.read())
+        if missing:
+            print(f"::error::{INDEX} names sources that do not exist:"
+                  f" {', '.join(missing)}")
+            sys.exit(1)
     base = sys.argv[1] if len(sys.argv) > 1 else ""
     if not base or set(base) == {"0"}:
         print("no base revision; nothing to compare")
