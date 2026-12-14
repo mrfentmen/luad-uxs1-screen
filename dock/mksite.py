@@ -21,6 +21,15 @@ sys.path.insert(0, HERE)
 
 from mkhtml import CSS, render  # noqa: E402
 
+# Everything the page is built from. CI asks for this list (--inputs) instead of
+# keeping its own copy, so a new source cannot be left out of the trigger filter.
+SITE_INPUTS = [
+    "SUMMARY.md", "README.md", "CORRECTIONS.md", "RETROSPECTIVE.md",
+    "MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
+    "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip",
+    "dock/mksite.py", "dock/mkhtml.py",
+]
+
 EXTRA_CSS = """
 .banner { border-bottom: 0.5pt solid #ccc; padding-bottom: 10pt; margin-bottom: 18pt; }
 .banner .kicker { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8.5pt;
@@ -54,6 +63,9 @@ EXTRA_CSS = """
 
 
 def main():
+    if "--inputs" in sys.argv:
+        print("|".join(SITE_INPUTS))
+        return
     md_path = os.path.join(ROOT, "SUMMARY.md")
     with open(md_path, encoding="utf-8") as fh:
         md = fh.read()
@@ -144,8 +156,10 @@ def main():
         toc = f'<nav class="toc"><b>On this page</b><ul>{items}</ul></nav>'
 
     os.makedirs(DOCS, exist_ok=True)
-    for name in ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
-                 "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip"):
+    copies = ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
+              "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip")
+    assert set(copies) <= set(SITE_INPUTS), "a copied file is missing from SITE_INPUTS"
+    for name in copies:
         src = os.path.join(ROOT, name)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(DOCS, os.path.basename(name)))

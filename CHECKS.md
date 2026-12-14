@@ -56,6 +56,8 @@ so a broken checker cannot pass everything silently.
 | docs guard (`python3 dock/mksite.py` then `git diff docs/`) | the published page is regenerated from its sources, not hand-edited |
 | `mksite.py` guard | a renamed `## Which PDF` heading fails the build instead of silently dropping the section |
 | `site` job (`code/anchor_test.js`) | every same-page link, at 390 px, lands on its target with no horizontal overflow |
+| `mksite.py --inputs` | the site job's trigger list: read from the builder, so a new page source is covered without editing the workflow |
+| run-summary self-check | the summary must say `Site tested` or `Site NOT tested`; an empty summary fails the step |
 | `code/checks_doc.py` | this guide still names every script the workflow runs |
 
 ## The steps by name

@@ -10,6 +10,16 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Versions and upstream file ids live here, not inline. A bump is one line, and the
+# cache keys and download URLs cannot disagree with each other.
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "20"
+  PLAYWRIGHT_VERSION: "1.49.0"
+  TECTONIC_VERSION: "0.15.0"
+  DEPMAP_EFFECT_FILE_ID: "51064667"
+  DEPMAP_MUTATION_FILE_ID: "51065747"
+
 jobs:
   nulls:
     runs-on: ubuntu-latest
@@ -20,7 +30,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install analysis dependencies
         run: python -m pip install --quiet --upgrade pip numpy pandas scipy pymupdf pillow
@@ -34,7 +44,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/CRISPRGeneEffect_24Q4.csv
-          key: depmap-24q4-51064667
+          key: depmap-24q4-${{ env.DEPMAP_EFFECT_FILE_ID }}
 
       - name: Fetch the gene-effect matrix if not cached
         run: |
@@ -42,7 +52,7 @@ jobs:
           if [ ! -s data/CRISPRGeneEffect_24Q4.csv ]; then
             curl -fL --retry 3 --retry-delay 5 \
               -o data/CRISPRGeneEffect_24Q4.csv \
-              https://ndownloader.figshare.com/files/51064667
+              https://ndownloader.figshare.com/files/${{ env.DEPMAP_EFFECT_FILE_ID }}
           fi
           cp dock/depmap/Model.csv data/Model_24Q4.csv
           ls -la data/
@@ -53,14 +63,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/OmicsSomaticMutationsMatrixDamaging.csv
-          key: depmap-24q4-mutations-51065747
+          key: depmap-24q4-mutations-${{ env.DEPMAP_MUTATION_FILE_ID }}
 
       - name: Fetch the mutation matrix if not cached
         run: |
           if [ ! -s data/OmicsSomaticMutationsMatrixDamaging.csv ]; then
             curl -fL --retry 3 --retry-delay 5 \
               -o data/OmicsSomaticMutationsMatrixDamaging.csv \
-              https://ndownloader.figshare.com/files/51065747
+              https://ndownloader.figshare.com/files/${{ env.DEPMAP_MUTATION_FILE_ID }}
           fi
 
       - name: Dependency screen (PAAD)
@@ -157,7 +167,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
 
       # Cached on the version, so a run does not depend on the release asset being
       # reachable. The first run pays the download; later runs read it from cache.
@@ -165,7 +175,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: tools/tectonic
-          key: tectonic-0.15-x86_64-linux-musl
+          key: tectonic-${{ env.TECTONIC_VERSION }}-x86_64-linux-musl
 
       - name: Install the LaTeX engine if not cached
         run: |
@@ -173,7 +183,7 @@ jobs:
           if [ ! -x tools/tectonic ]; then
             curl -fL --retry 3 --retry-delay 5 \
               -o /tmp/tectonic.tar.gz \
-              https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.15.0/tectonic-0.15.0-x86_64-unknown-linux-musl.tar.gz
+              https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${{ env.TECTONIC_VERSION }}/tectonic-${{ env.TECTONIC_VERSION }}-x86_64-unknown-linux-musl.tar.gz
             tar -xzf /tmp/tectonic.tar.gz -C tools
           fi
           chmod +x tools/tectonic
@@ -216,9 +226,13 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # The list of page sources comes from mksite.py itself, so a new input
+          # cannot be forgotten here. Only the outputs and the test are ours.
+          inputs=$(python3 dock/mksite.py --inputs)
+          inputs=${inputs//./\\.}
+          pattern="^(${inputs}|docs/|code/anchor_test\.js|\.github/workflows/checks\.yml)"
           git diff --name-only "$base" HEAD
-          if git diff --name-only "$base" HEAD | grep -Eq \
-             '^(docs/|code/anchor_test\.js|dock/mksite\.py|SUMMARY\.md|README\.md|CORRECTIONS\.md|RETROSPECTIVE\.md|\.github/workflows/checks\.yml)'; then
+          if git diff --name-only "$base" HEAD | grep -Eq "$pattern"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -235,6 +249,8 @@ jobs:
             echo "### Site NOT tested" >> "$GITHUB_STEP_SUMMARY"
             echo "No site-related file changed in this push, so the browser steps were skipped." >> "$GITHUB_STEP_SUMMARY"
           fi
+          grep -qE '^### Site (tested|NOT tested)$' "$GITHUB_STEP_SUMMARY" \
+            || { echo "::error::the run summary does not say whether the page was tested"; exit 1; }
 
       - name: Serve the generated site
         if: steps.site.outputs.run == 'true'
@@ -245,20 +261,20 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ env.NODE_VERSION }}
 
       - name: Cache the Playwright browser
         if: steps.site.outputs.run == 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-1.49.0-chromium-${{ runner.os }}
+          key: playwright-${{ env.PLAYWRIGHT_VERSION }}-chromium-${{ runner.os }}
 
       - name: Install Playwright Chromium
         if: steps.site.outputs.run == 'true'
         run: |
           npm init -y >/dev/null
-          npm install --silent playwright@1.49.0
+          npm install --silent playwright@${{ env.PLAYWRIGHT_VERSION }}
           npx playwright install --with-deps chromium
 
       - name: Click every anchor
