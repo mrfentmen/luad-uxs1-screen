@@ -10,8 +10,9 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Versions and upstream file ids live here, not inline. A bump is one line, and the
-# cache keys and download URLs cannot disagree with each other.
+# Versions, upstream file ids and the few paths a check refers to live here, not
+# inline. A bump is one line, and the cache keys and download URLs cannot
+# disagree with each other.
 env:
   PYTHON_VERSION: "3.12"
   NODE_VERSION: "20"
@@ -19,6 +20,13 @@ env:
   TECTONIC_VERSION: "0.15.0"
   DEPMAP_EFFECT_FILE_ID: "51064667"
   DEPMAP_MUTATION_FILE_ID: "51065747"
+  DEPMAP_EFFECT_CSV: data/CRISPRGeneEffect_24Q4.csv
+  DEPMAP_MUTATION_CSV: data/OmicsSomaticMutationsMatrixDamaging.csv
+  DEPMAP_MODEL_CSV: data/Model_24Q4.csv
+  SOURCE_ZIP: arxiv/luad-uxs1-screen-source.zip
+  TEX_MAIN: luad-uxs1-screen.tex
+  DOCS_DIR: docs
+  OUT_DIR: out
 
 jobs:
   nulls:
@@ -43,18 +51,18 @@ jobs:
       - name: Cache the DepMap gene-effect matrix
         uses: actions/cache@v4
         with:
-          path: data/CRISPRGeneEffect_24Q4.csv
+          path: ${{ env.DEPMAP_EFFECT_CSV }}
           key: depmap-24q4-${{ env.DEPMAP_EFFECT_FILE_ID }}
 
       - name: Fetch the gene-effect matrix if not cached
         run: |
           mkdir -p data out
-          if [ ! -s data/CRISPRGeneEffect_24Q4.csv ]; then
+          if [ ! -s "${{ env.DEPMAP_EFFECT_CSV }}" ]; then
             curl -fL --retry 3 --retry-delay 5 \
-              -o data/CRISPRGeneEffect_24Q4.csv \
+              -o "${{ env.DEPMAP_EFFECT_CSV }}" \
               https://ndownloader.figshare.com/files/${{ env.DEPMAP_EFFECT_FILE_ID }}
           fi
-          cp dock/depmap/Model.csv data/Model_24Q4.csv
+          cp dock/depmap/Model.csv "${{ env.DEPMAP_MODEL_CSV }}"
           ls -la data/
 
       # 148 MB, cached on the file id. Needed by the cut test (KEAP1 status) and by
@@ -62,14 +70,14 @@ jobs:
       - name: Cache the damaging-mutation matrix
         uses: actions/cache@v4
         with:
-          path: data/OmicsSomaticMutationsMatrixDamaging.csv
+          path: ${{ env.DEPMAP_MUTATION_CSV }}
           key: depmap-24q4-mutations-${{ env.DEPMAP_MUTATION_FILE_ID }}
 
       - name: Fetch the mutation matrix if not cached
         run: |
-          if [ ! -s data/OmicsSomaticMutationsMatrixDamaging.csv ]; then
+          if [ ! -s "${{ env.DEPMAP_MUTATION_CSV }}" ]; then
             curl -fL --retry 3 --retry-delay 5 \
-              -o data/OmicsSomaticMutationsMatrixDamaging.csv \
+              -o "${{ env.DEPMAP_MUTATION_CSV }}" \
               https://ndownloader.figshare.com/files/${{ env.DEPMAP_MUTATION_FILE_ID }}
           fi
 
@@ -140,7 +148,7 @@ jobs:
       - name: docs/ is not stale against SUMMARY.md and the PDF
         run: |
           python dock/mksite.py
-          if ! git diff --exit-code --stat -- docs/; then
+          if ! git diff --exit-code --stat -- "${{ env.DOCS_DIR }}/"; then
             echo "::error::docs/ is stale. Run 'python3 dock/mksite.py' and commit the result."
             exit 1
           fi
@@ -150,7 +158,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: analysis-outputs
-          path: out/
+          path: ${{ env.OUT_DIR }}/
           retention-days: 14
 
   # The archive is what a reader downloads. The nulls job cannot compile it - it
@@ -193,9 +201,9 @@ jobs:
         run: |
           rm -rf /tmp/arxz
           mkdir -p /tmp/arxz
-          python -m zipfile -e arxiv/luad-uxs1-screen-source.zip /tmp/arxz
+          python -m zipfile -e "${{ env.SOURCE_ZIP }}" /tmp/arxz
           cd /tmp/arxz
-          "$GITHUB_WORKSPACE/tools/tectonic" -X compile luad-uxs1-screen.tex
+          "$GITHUB_WORKSPACE/tools/tectonic" -X compile "${{ env.TEX_MAIN }}"
           test -s luad-uxs1-screen.pdf
 
       - name: The compiled PDF has the expected shape
@@ -240,6 +248,12 @@ jobs:
 
       # A skipped job looks exactly like a passing one in the job list. Say which
       # happened in the run summary, so green cannot hide an untested page.
+      # docs/ is generated. A diff that touches only docs/ means the page was
+      # hand-edited, or mksite.py started reading a file the recorded inputs do
+      # not name. Both would let green CI publish a page nobody built.
+      - name: The page did not change alone
+        run: python3 code/site_guard.py "${{ github.event.before }}"
+
       - name: Say whether the page was tested
         run: |
           if [ "${{ steps.site.outputs.run }}" = "true" ]; then
@@ -255,7 +269,7 @@ jobs:
       - name: Serve the generated site
         if: steps.site.outputs.run == 'true'
         run: |
-          python3 -m http.server 8000 --directory docs &
+          python3 -m http.server 8000 --directory "${{ env.DOCS_DIR }}" &
           sleep 2
           curl -fsS -o /dev/null http://127.0.0.1:8000/
 

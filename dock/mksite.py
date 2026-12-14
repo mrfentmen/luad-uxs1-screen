@@ -9,6 +9,9 @@ copied in so the "read the paper" link works without leaving the site.
 
     python3 mksite.py
 """
+import builtins
+import contextlib
+import io
 import os
 import re
 import shutil
@@ -19,16 +22,27 @@ ROOT = os.path.abspath(os.path.join(HERE, ".."))
 DOCS = os.path.join(ROOT, "docs")
 sys.path.insert(0, HERE)
 
+import mkhtml  # noqa: E402
 from mkhtml import CSS, render  # noqa: E402
 
-# Everything the page is built from. CI asks for this list (--inputs) instead of
-# keeping its own copy, so a new source cannot be left out of the trigger filter.
-SITE_INPUTS = [
-    "SUMMARY.md", "README.md", "CORRECTIONS.md", "RETROSPECTIVE.md",
-    "MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
-    "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip",
-    "dock/mksite.py", "dock/mkhtml.py",
-]
+# The files the page is built from are recorded as they are opened, so the
+# trigger list CI asks for (--inputs) cannot drift from what this script reads.
+TRACE = set()
+
+
+def _tracking_open(file, mode="r", *args, **kwargs):
+    if not any(flag in mode for flag in "wax+"):
+        try:
+            path = os.path.abspath(os.fspath(file))
+        except TypeError:
+            path = ""
+        if (path.startswith(ROOT + os.sep) and "__pycache__" not in path
+                and not path.startswith(DOCS + os.sep)):
+            TRACE.add(os.path.relpath(path, ROOT).replace(os.sep, "/"))
+    return _real_open(file, mode, *args, **kwargs)
+
+
+_real_open = builtins.open
 
 EXTRA_CSS = """
 .banner { border-bottom: 0.5pt solid #ccc; padding-bottom: 10pt; margin-bottom: 18pt; }
@@ -63,9 +77,21 @@ EXTRA_CSS = """
 
 
 def main():
-    if "--inputs" in sys.argv:
-        print("|".join(SITE_INPUTS))
-        return
+    quiet = "--inputs" in sys.argv
+    builtins.open = _tracking_open
+    try:
+        with contextlib.redirect_stdout(io.StringIO()) if quiet else contextlib.nullcontext():
+            _build()
+    finally:
+        builtins.open = _real_open
+    if quiet:
+        # The modules do the rendering but are imported, not opened; name them.
+        here = {os.path.relpath(__file__, ROOT),
+                os.path.relpath(mkhtml.__file__, ROOT)}
+        print("|".join(sorted(TRACE | here)))
+
+
+def _build():
     md_path = os.path.join(ROOT, "SUMMARY.md")
     with open(md_path, encoding="utf-8") as fh:
         md = fh.read()
@@ -158,7 +184,6 @@ def main():
     os.makedirs(DOCS, exist_ok=True)
     copies = ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
               "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip")
-    assert set(copies) <= set(SITE_INPUTS), "a copied file is missing from SITE_INPUTS"
     for name in copies:
         src = os.path.join(ROOT, name)
         if os.path.exists(src):

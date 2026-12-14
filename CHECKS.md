@@ -13,6 +13,7 @@ Run everything locally with:
     python3 code/zip_check.py && \
     python3 code/link_check.py && \
     python3 code/build_diff.py --exact && \
+    python3 code/site_guard.py --selftest && \
     python3 dock/mksite.py && git diff --exit-code -- docs/
 
 ## The numbers
@@ -56,7 +57,8 @@ so a broken checker cannot pass everything silently.
 | docs guard (`python3 dock/mksite.py` then `git diff docs/`) | the published page is regenerated from its sources, not hand-edited |
 | `mksite.py` guard | a renamed `## Which PDF` heading fails the build instead of silently dropping the section |
 | `site` job (`code/anchor_test.js`) | every same-page link, at 390 px, lands on its target with no horizontal overflow |
-| `mksite.py --inputs` | the site job's trigger list: read from the builder, so a new page source is covered without editing the workflow |
+| `mksite.py --inputs` | the site job's trigger list: recorded while the page is built, so a new source is covered without editing either list |
+| `code/site_guard.py` | a `docs/` change must be explained by a page source; a hand-edited page fails |
 | run-summary self-check | the summary must say `Site tested` or `Site NOT tested`; an empty summary fails the step |
 | `code/checks_doc.py` | this guide still names every script the workflow runs |
 
@@ -69,8 +71,9 @@ the archive. The `site` job clicks anchors in a browser.
 `code/checks_doc.py` fails if this table stops naming a step the workflow runs, so a
 renamed step cannot leave the guide pointing at nothing.
 
-Versions and upstream file ids live in the workflow's `env:` block. The cache keys
-and download URLs read those values, so a bump is one line and cannot half-apply.
+Versions, upstream file ids and the paths the checks name live in the workflow's
+`env:` block. The cache keys and download URLs read those same values, so a bump is
+one line and cannot half-apply.
 
 | job | step |
 |---|---|
@@ -94,6 +97,7 @@ and download URLs read those values, so a bump is one line and cannot half-apply
 | nulls | docs/ is not stale against SUMMARY.md and the PDF |
 | tex | The compiled PDF has the expected shape |
 | site | Did the site change? |
+| site | The page did not change alone |
 | site | Click every anchor |
 
 ## What none of these see
