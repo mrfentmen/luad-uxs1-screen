@@ -12,10 +12,16 @@ cd "$(dirname "$0")/.."
 fail() { printf '\nSTOP: %s\n' "$1" >&2; exit 1; }
 
 printf '1/6 author details\n'
-if grep -q '^ *Name: *TODO' AUTHORS.md; then
-  fail "AUTHORS.md still has no name. Fill Name, Affiliation and Email, then run this again."
-fi
-printf '   ok: %s\n' "$(grep -m1 '^ *Name:' AUTHORS.md | cut -d: -f2- | sed 's/^ *//')"
+field() { grep -m1 "^ *$1:" AUTHORS.md 2>/dev/null | cut -d: -f2- | sed 's/^ *//' || true; }
+NAME=$(field Name); AFF=$(field Affiliation); EMAIL=$(field Email)
+[ -n "$NAME" ] && [ "$NAME" != "TODO" ] || fail "AUTHORS.md has no name. Fill Name, Affiliation and Email."
+[ -n "$AFF" ] && [ "$AFF" != "TODO" ] || fail "AUTHORS.md has no affiliation."
+case "$EMAIL" in
+  ""|TODO*) fail "AUTHORS.md has no email." ;;
+  *@*) : ;;
+  *) fail "AUTHORS.md email is not an address: $EMAIL" ;;
+esac
+printf '   ok: %s, %s, %s\n' "$NAME" "$AFF" "$EMAIL"
 
 printf '2/6 LaTeX engine\n'
 [ -x tools/tectonic ] || fail "tools/tectonic is missing. See arxiv/README.md for the download command."
@@ -32,6 +38,7 @@ python3 code/build_diff.py --exact
 
 printf '6/6 source archive\n'
 python3 dock/mkzip.py
+python3 code/zip_check.py
 
 cat <<'EOF'
 

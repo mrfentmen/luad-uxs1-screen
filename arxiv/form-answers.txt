@@ -1,0 +1,90 @@
+arXiv submission form - copy-paste answers
+==========================================
+
+Fill the two fields marked FILL IN yourself. Everything else is ready as written.
+
+
+TITLE
+-----
+A virtual screen that measured its own failure: UXS1 in lung adenocarcinoma, a
+charge artifact, and a dependency without a prognosis
+
+
+AUTHORS
+-------
+FILL IN: "First Last (Affiliation), email" - the same values as AUTHORS.md.
+arXiv rejects a submission with a blank author list.
+
+
+ABSTRACT
+--------
+Paste the contents of arxiv/abstract.txt (plain text, no LaTeX, one blank line
+between paragraphs). It is the manuscript abstract word for word.
+
+
+COMMENTS
+--------
+13 pages, 6 figures. Computational study; no wet-lab data. Code and data:
+https://github.com/mrfentmen/luad-uxs1-screen
+
+
+PRIMARY CATEGORY
+----------------
+q-bio.QM (Quantitative Methods)
+
+
+CROSS-LIST
+----------
+q-bio.CB (Cell Behavior)
+
+
+LICENCE
+-------
+arXiv non-exclusive licence. Repository code and text are MIT; derived public
+data (DepMap, TCGA, CPTAC) keeps its sources' terms.
+
+
+JOURNAL-REF
+-----------
+none
+
+
+DOI
+---
+none
+
+
+REPORT NUMBER
+-------------
+none
+
+
+ACM CLASSES
+-----------
+none
+
+
+MSC CLASSES
+-----------
+none
+
+
+FILES TO UPLOAD
+---------------
+arxiv/luad-uxs1-screen.tex
+arxiv/sections/*.tex        (10 files)
+arxiv/figures/*.png         (6 files)
+
+or the single archive: arxiv/luad-uxs1-screen-source.zip
+
+Do not upload the compiled PDF as the source; arXiv builds from the .tex. If the
+form offers "PDF only" and the category allows it, check the category help page
+first rather than assuming.
+
+
+BEFORE PRESSING SUBMIT
+----------------------
+1. AUTHORS.md filled and the .tex rebuilt (sh arxiv/upload.sh does both checks).
+2. Section 7 (Corrections) kept or removed - a decision, not a default.
+3. The PDF opened and read once by a human. The build checks words, figures and
+   page counts; it cannot see an ugly line break.

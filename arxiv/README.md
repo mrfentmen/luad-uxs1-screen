@@ -16,7 +16,8 @@ What is here, how it was built, and what a human still has to do.
 | `abstract.txt` | the abstract as plain text, for the submission form |
 | `metadata.txt` | title, author field, category, comments, licence note |
 | `cover-letter.txt` | note for moderation, plus the paragraph explaining §7 |
-| `upload.sh` | runs the whole preparation, and refuses if the author is unfilled |
+| `upload.sh` | runs the whole preparation, and refuses unless name, affiliation and email are filled |
+| `form-answers.txt` | the arXiv web form as a copy-paste block |
 
 ## How it was built
 
