@@ -20,6 +20,7 @@ Run everything locally with:
 | check | protects | run |
 |---|---|---|
 | `code/ci_assert.py` | 17 published numbers, recomputed from the DepMap files | `python3 code/ci_assert.py` |
+| `code/selective_deps.py` | the pancreatic (PAAD) dependency screen the whole comparison rests on | `python3 code/selective_deps.py PAAD` |
 | `code/paad_null.py`, `code/luad_null.py` | the permutation nulls behind the p-values | direct |
 | `code/subtype_test.py`, `code/cut_test.py`, `code/pan_lineage.py` | subtype ranking, cut robustness, pan-cancer correction | direct |
 
@@ -55,6 +56,7 @@ so a broken checker cannot pass everything silently.
 | docs guard (`python3 dock/mksite.py` then `git diff docs/`) | the published page is regenerated from its sources, not hand-edited |
 | `mksite.py` guard | a renamed `## Which PDF` heading fails the build instead of silently dropping the section |
 | `site` job (`code/anchor_test.js`) | every same-page link, at 390 px, lands on its target with no horizontal overflow |
+| `code/checks_doc.py` | this guide still names every script the workflow runs |
 
 ## What none of these see
 
