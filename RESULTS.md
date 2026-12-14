@@ -21,7 +21,7 @@
 | File | Release | Size | MD5 (verified against official catalogue) |
 |---|---|---|---|
 | `Model.csv` | DepMap Public 24Q4 | 646 KB | `675210d17675f3517b0ce39a3c274f16` ✓ |
-| `CRISPRGeneEffect.csv` | DepMap Public 24Q4 | 409 MB | `6edf7ade09b9b34199210b559d4745d3` ✓ |
+| `CRISPRGeneEffect_24Q4.csv` | DepMap Public 24Q4 | 409 MB | `6edf7ade09b9b34199210b559d4745d3` ✓ |
 
 Both MD5s match the DepMap catalogue at
 `https://depmap.org/portal/api/no-captcha/download/files` exactly.
@@ -158,7 +158,7 @@ Requires `pandas`, `numpy`, `scipy`. Runtime ~17 s on a laptop after download.
    selects a narrower group than UGDH. What is still missing is any cohort where dependency and
    expression both exist outside these cell lines, or a second cholangiocarcinoma cohort — five were
    checked and none publish RNA.
-2. **Fix the essential-gene filter.** Use DepMap's own `CRISPRInferredCommonEssentials.csv` instead of
+2. **Fix the essential-gene filter.** Use DepMap's own inferred-common-essentials file instead of
    an arbitrary −0.4 cut. Recovers KRAS and the rest of that class.
 3. **Switch to per-line subgroup detection.** Mutation-stratified analysis finds SMARCA2-type
    vulnerabilities that an average destroys.

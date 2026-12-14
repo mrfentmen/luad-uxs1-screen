@@ -39,6 +39,13 @@ EXTRA_CSS = """
   padding-top: 12pt; border-top: 0.5pt solid #ccc; }
 #corrections h2, #retrospective h2, #which-pdf h2 { font-size: 13pt; }
 #which-pdf table { font-size: 8.6pt; }
+.toc { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8.6pt;
+       margin: 0 0 20pt 0; padding: 9pt 12pt; background: #f7f7f5;
+       border-left: 2.5pt solid #2f4f6f; }
+.toc b { display: block; margin-bottom: 3pt; letter-spacing: 0.04em;
+         text-transform: uppercase; font-size: 7.6pt; color: #555; }
+.toc ul { margin: 0; padding-left: 14pt; }
+.toc li { margin: 1.5pt 0; }
 @media (max-width: 620px) {
   body { font-size: 10.5pt; }
   .banner h1 { font-size: 15pt; }
@@ -83,6 +90,11 @@ def main():
         if m:
             which = (f'<section id="which-pdf">{render(m.group(1))}'
                      f"</section>")
+        else:
+            # Renaming the heading in README.md would silently drop the section
+            # from the site. Fail instead of publishing a page missing it.
+            raise SystemExit("README.md has no '## Which PDF' section; the site "
+                             "would lose it. Restore the heading.")
 
     retro = ""
     retro_path = os.path.join(ROOT, "RETROSPECTIVE.md")
@@ -92,6 +104,27 @@ def main():
         if rbody.startswith("<h1>"):
             rbody = rbody[rbody.index("</h1>") + 5:]
         retro = f'<section id="retrospective">{rbody}</section>'
+
+    # Give every body heading an id and a table of contents. The page is long and
+    # the anchors are also what the nav links promise.
+    seen = {}
+
+    def add_id(mm):
+        text = re.sub(r"<[^>]+>", "", mm.group(1)).strip()
+        slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "section"
+        n = seen.get(slug, 0)
+        seen[slug] = n + 1
+        return (f'<h2 id="{slug if not n else slug + "-" + str(n)}">'
+                f"{mm.group(1)}</h2>")
+
+    body = re.sub(r"<h2>(.*?)</h2>", add_id, body, flags=re.S)
+    heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body, flags=re.S)
+    toc = ""
+    if len(heads) >= 2:
+        items = "".join(
+            f'<li><a href="#{i}">{re.sub(r"<[^>]+>", "", t).strip()}</a></li>'
+            for i, t in heads)
+        toc = f'<nav class="toc"><b>On this page</b><ul>{items}</ul></nav>'
 
     os.makedirs(DOCS, exist_ok=True)
     for name in ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
@@ -128,6 +161,7 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
     <a href="#corrections">Corrections</a>
   </div>
 </div>
+{toc}
 {which}
 {body}
 {corr}
@@ -141,12 +175,14 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
 </body></html>
 """
     out = os.path.join(DOCS, "index.html")
+    if 'id="which-pdf"' not in page:
+        raise SystemExit("the generated page lost the which-pdf section")
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(page)
 
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
     print(f"wrote {out}  ({os.path.getsize(out) / 1024:.1f} KB)")
-    print(f"  sections: {body.count('<h2>')}  tables: {body.count('<table>')}")
+    print(f"  sections: {len(heads)}  tables: {body.count('<table>')}")
 
 
 if __name__ == "__main__":

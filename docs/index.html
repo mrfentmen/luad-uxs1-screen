@@ -53,6 +53,13 @@ hr { border: 0; border-top: 0.5pt solid #ccc; margin: 14pt 0; }
   padding-top: 12pt; border-top: 0.5pt solid #ccc; }
 #corrections h2, #retrospective h2, #which-pdf h2 { font-size: 13pt; }
 #which-pdf table { font-size: 8.6pt; }
+.toc { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8.6pt;
+       margin: 0 0 20pt 0; padding: 9pt 12pt; background: #f7f7f5;
+       border-left: 2.5pt solid #2f4f6f; }
+.toc b { display: block; margin-bottom: 3pt; letter-spacing: 0.04em;
+         text-transform: uppercase; font-size: 7.6pt; color: #555; }
+.toc ul { margin: 0; padding-left: 14pt; }
+.toc li { margin: 1.5pt 0; }
 @media (max-width: 620px) {
   body { font-size: 10.5pt; }
   .banner h1 { font-size: 15pt; }
@@ -77,26 +84,27 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
     <a href="#corrections">Corrections</a>
   </div>
 </div>
+<nav class="toc"><b>On this page</b><ul><li><a href="#what-this-is">What this is</a></li><li><a href="#what-held-up">What held up</a></li><li><a href="#what-did-not-hold-up">What did not hold up</a></li><li><a href="#what-went-wrong-on-the-way-and-why-it-matters">What went wrong on the way, and why it matters</a></li><li><a href="#what-would-settle-the-rest">What would settle the rest</a></li><li><a href="#the-honest-one-liner">The honest one-liner</a></li></ul></nav>
 <section id="which-pdf"><p>Three PDFs, three jobs. Read them in this order:</p>
 <table><thead><tr><th>file</th><th>pages</th><th>what it is for</th></tr></thead><tbody><tr><td><code>SCREEN-FAILED.pdf</code></td><td>1</td><td>the failure story in plain words, no jargon</td></tr><tr><td><code>AUDIT-2P.pdf</code></td><td>2</td><td>only the inhibitor claim, written for the lab being asked to test it</td></tr><tr><td><code>MANUSCRIPT.pdf</code></td><td>13</td><td>everything: docking, dependency data, survival, methods, corrections</td></tr></tbody></table>
 <p>The LaTeX build in <code>arxiv/</code> (<code>luad-uxs1-screen.pdf</code>) is the same text typeset differently, also 13 pages. Use it for the submission, not for reading.</p></section>
 
 <p><em>A plain-language summary. The full work is in <code>MANUSCRIPT.pdf</code>.</em></p>
-<h2>What this is</h2>
+<h2 id="what-this-is">What this is</h2>
 <p>Lung adenocarcinoma is the most common kind of lung cancer. A 2026 paper said a protein called UXS1 is a good drug target for it, and that a plant extract called a plantainoside blocks that protein.</p>
 <p>We tried to check both claims using only public data and computer simulations. No lab work. This is what we found.</p>
 <p><strong>We did not find a cure. We found out which parts of the claim hold up, and which do not.</strong></p>
-<h2>What held up</h2>
+<h2 id="what-held-up">What held up</h2>
 <ul><li><strong>UXS1 really is something lung cancer cells need.</strong> In 53 lung cancer cell lines, 29 are badly hurt when UXS1 is removed. Normal cells shrug it off.</li><li><strong>A marker predicts which ones.</strong> The protein UGDH makes the chemical that UXS1 cleans up. Cells with a lot of UGDH depend on UXS1 much more: the top third score −0.98, the bottom third −0.39. That is a big gap, it survives shuffled controls, and it held again when the same data was rescored in a newer release.</li><li><strong>The same pattern shows up in bile-duct cancer.</strong> Of 25 cancer types tested, only lung and bile-duct cancer survived correction for multiple testing. That second one rests on 22 cell lines and needs a second cohort before anyone treats it as real.</li><li><strong>That is a way to pick patients.</strong> Not "all lung cancer" — but a subgroup you can identify with an existing lab test.</li></ul>
-<h2>What did not hold up</h2>
+<h2 id="what-did-not-hold-up">What did not hold up</h2>
 <ul><li><strong>The plant compound has never been tested against the actual enzyme.</strong> The paper that reported it did docking, then tested whether cancer cells died. No test showed it binds or blocks UXS1. It also carries the classic warning marks of a compound that hits many things at once rather than one target.</li><li><strong>"High UGDH means worse survival" does not reproduce.</strong> In 497 patient tumours, high UGDH showed no survival difference at all (hazard ratio 0.90, and the data were strong enough to rule out anything above 1.23).</li><li><strong>"Lung cancer specifically needs UXS1" is weak on its own.</strong> Lung is at or near the top of 25 cancer types, but breast and ovarian cancer sit within 0.06 of it.</li><li><strong>Copy number is not a usable test.</strong> UGDH copy number says nothing about who depends on UXS1 (correlation −0.05). The marker has to be expression, not a DNA test.</li><li><strong>KEAP1 mutation is a narrower cut.</strong> The published mechanism says KEAP1 loss is what raises UGDH. It does raise UGDH here, but 11 of the 17 UGDH-high lines are KEAP1-normal and still dependent — selecting on KEAP1 would miss two thirds of the group.</li></ul>
-<h2>What went wrong on the way, and why it matters</h2>
+<h2 id="what-went-wrong-on-the-way-and-why-it-matters">What went wrong on the way, and why it matters</h2>
 <p>We spent weeks docking 5,000 drug molecules against the enzyme and produced a list of promising hits. The list was worthless, and there were five separate reasons — each of which looked like progress at the time:</p>
 <ol><li>The search box was too small to hold the molecule it was being compared against, so the comparison was stacked.</li><li>The number of survivors simply tracked how big the box was.</li><li>Some comparisons mixed different binding sites in one table.</li><li>A plausible story ("our compound library is wrong") survived a week and died in one afternoon once we added a random-sample control.</li><li>A big number dominated our reporting for two passes. It turned out to measure electric charge, not binding strength.</li></ol>
 <p>Every one of those was caught by asking "what would a fake result score?" rather than "what did our best hit score?".</p>
-<h2>What would settle the rest</h2>
+<h2 id="what-would-settle-the-rest">What would settle the rest</h2>
 <ul><li><strong>One plate, one enzyme.</strong> A lab with the enzyme and the compound can answer the inhibitor question in a week. We costed it: see <code>ASSAY-BRIEF.md</code>.</li><li><strong>A proper free-energy calculation</strong>, roughly $400–$1,700. Needs a Linux GPU machine, which this laptop is not. See <code>FEP-PLAN.md</code>.</li></ul>
-<h2>The honest one-liner</h2>
+<h2 id="the-honest-one-liner">The honest one-liner</h2>
 <p>The target is real in a subset of patients. The drug is unproven. And the search that was supposed to find a drug could not have found one — we know that now because we checked it against its own controls instead of trusting the top of the list.</p>
 <section id="corrections">
 <p>Last change: 2026-12-13</p>
