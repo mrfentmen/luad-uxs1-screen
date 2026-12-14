@@ -119,11 +119,17 @@ def main():
 
     body = re.sub(r"<h2>(.*?)</h2>", add_id, body, flags=re.S)
     heads = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body, flags=re.S)
+    # The contents lists the page in reading order: the reading-order block, the
+    # summary's own headings, then the two appended sections.
+    entries = [("which-pdf", "Which PDF")]
+    entries += [(i, re.sub(r"<[^>]+>", "", t).strip()) for i, t in heads]
+    if corr:
+        entries.append(("corrections", "Corrections"))
+    if retro:
+        entries.append(("retrospective", "Retrospective"))
     toc = ""
-    if len(heads) >= 2:
-        items = "".join(
-            f'<li><a href="#{i}">{re.sub(r"<[^>]+>", "", t).strip()}</a></li>'
-            for i, t in heads)
+    if len(entries) >= 2:
+        items = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in entries)
         toc = f'<nav class="toc"><b>On this page</b><ul>{items}</ul></nav>'
 
     os.makedirs(DOCS, exist_ok=True)

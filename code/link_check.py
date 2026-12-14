@@ -17,9 +17,11 @@ of them and carries a known extension is a broken reference.
     python3 link_check.py
 """
 import glob
+import io
 import os
 import re
 import sys
+import tokenize
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 EXT = (".md", ".pdf", ".txt", ".py", ".sh", ".csv", ".png", ".json", ".zip",
@@ -64,14 +66,33 @@ def is_path(tok):
     return True
 
 
+def strip_comments(text, shell=False):
+    """Remove comments, keep strings: a filename mentioned only in a comment is not
+    evidence that anything generates it."""
+    if shell:
+        lines = []
+        for ln in text.splitlines():
+            if ln.lstrip().startswith("#!"):
+                continue
+            lines.append(re.sub(r"\s+#.*$", "", ln))
+        return "\n".join(lines)
+    try:
+        toks = [t for t in tokenize.generate_tokens(io.StringIO(text).readline)
+                if t.type != tokenize.COMMENT]
+        return " ".join(t.string for t in toks)
+    except tokenize.TokenError:
+        return text
+
+
 def script_text():
     parts = []
     for pat in ("dock/*.py", "dock/*.sh", "code/*.py"):
         for f in glob.glob(os.path.join(ROOT, pat)):
             try:
-                parts.append(open(f, encoding="utf-8", errors="ignore").read())
+                raw = open(f, encoding="utf-8", errors="ignore").read()
             except OSError:
-                pass
+                continue
+            parts.append(strip_comments(raw, shell=f.endswith(".sh")))
     return "\n".join(parts)
 
 
