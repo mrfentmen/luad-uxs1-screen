@@ -1,13 +1,14 @@
-"""Fail when the built page changed but none of its sources did.
+"""Fail when a file in docs/ is not explained by its own source.
 
-The site is generated from SUMMARY.md, the PDFs and a few other files. If docs/
-changes without any of them changing, either the page was hand-edited (it must
-not be), or mksite.py started reading a file that the recorded input list does
-not name. Both are worth stopping for.
+The site is generated from SUMMARY.md, the PDFs and a few other files. If a docs/
+file changes without the file that produced it changing, either the page was
+hand-edited (it must not be), or an output was built from something the recorded
+map does not name. Both are worth stopping for.
 
     python3 code/site_guard.py <base-rev>     # CI
     python3 code/site_guard.py --selftest     # check the rule itself
 """
+import json
 import os
 import subprocess
 import sys
@@ -16,15 +17,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 
 
-def page_sources():
-    """The builder's own record of what it read."""
-    out = subprocess.run([sys.executable, "dock/mksite.py", "--inputs"],
+def page_pairs():
+    """docs/ file -> the sources that produce it, from the builder itself."""
+    out = subprocess.run([sys.executable, "dock/mksite.py", "--pairs"],
                          cwd=ROOT, capture_output=True, text=True, check=True)
-    srcs = set(out.stdout.strip().split("|"))
-    # Not read by mksite.py, but the page test and the workflow belong to the page.
-    srcs.add("code/anchor_test.js")
-    srcs.add(".github/workflows/checks.yml")
-    return srcs
+    return json.loads(out.stdout)
 
 
 def changed(base):
@@ -33,26 +30,35 @@ def changed(base):
     return [line for line in out.stdout.splitlines() if line]
 
 
-def verdict(names, sources):
-    """True when every docs/ change is explained by a source change."""
-    page = any(name.startswith("docs/") for name in names)
-    if not page:
-        return True
-    return any(name in sources for name in names)
+def unexplained(names, pairs):
+    """Every changed docs/ file whose own source did not change."""
+    bad = []
+    for name in names:
+        if not name.startswith("docs/"):
+            continue
+        want = pairs.get(name)
+        if want is None or not any(src in names for src in want):
+            bad.append((name, want or []))
+    return bad
 
 
 def selftest():
-    sources = {"SUMMARY.md", "MANUSCRIPT.pdf"}
+    pairs = {
+        "docs/index.html": ["SUMMARY.md", "dock/mksite.py"],
+        "docs/MANUSCRIPT.pdf": ["MANUSCRIPT.pdf"],
+        "docs/.nojekyll": ["dock/mksite.py"],
+    }
     cases = [
-        (["docs/index.html"], False),
-        (["docs/index.html", "SUMMARY.md"], True),
-        (["docs/MANUSCRIPT.pdf", "MANUSCRIPT.pdf"], True),
-        (["code/checks_doc.py"], True),
-        (["docs/index.html", "code/checks_doc.py"], False),
+        (["docs/index.html"], 1),
+        (["docs/index.html", "SUMMARY.md"], 0),
+        (["docs/MANUSCRIPT.pdf", "MANUSCRIPT.pdf"], 0),
+        (["docs/MANUSCRIPT.pdf", "SUMMARY.md"], 1),   # wrong pair
+        (["docs/extra.txt", "SUMMARY.md"], 1),        # unknown output
+        (["code/checks_doc.py"], 0),
     ]
     for names, want in cases:
-        got = verdict(names, sources)
-        assert got is want, f"{names}: got {got}, want {want}"
+        got = len(unexplained(names, pairs))
+        assert got == want, f"{names}: got {got} unexplained, want {want}"
     print(f"selftest ok ({len(cases)} cases)")
 
 
@@ -68,12 +74,14 @@ def main():
     if not any(name.startswith("docs/") for name in names):
         print("docs/ unchanged")
         return
-    if verdict(names, page_sources()):
-        print("docs/ change is explained by a page source")
+    bad = unexplained(names, page_pairs())
+    if not bad:
+        print("every docs/ change is explained by its own source")
         return
-    print("::error::docs/ changed but no page source did. Do not hand-edit docs/:"
-          " change the source and rerun dock/mksite.py, or add the new input to"
-          " what mksite.py records.")
+    for name, want in bad:
+        print(f"::error::{name} changed, but none of its sources did:"
+              f" {', '.join(want) if want else 'this output has no source'}")
+    print("Do not hand-edit docs/: change the source and rerun dock/mksite.py.")
     sys.exit(1)
 
 

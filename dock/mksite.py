@@ -12,6 +12,7 @@ copied in so the "read the paper" link works without leaving the site.
 import builtins
 import contextlib
 import io
+import json
 import os
 import re
 import shutil
@@ -43,6 +44,10 @@ def _tracking_open(file, mode="r", *args, **kwargs):
 
 
 _real_open = builtins.open
+
+# Copied into docs/ unchanged. Each output is explained by the file it came from.
+COPIES = ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
+          "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip")
 
 EXTRA_CSS = """
 .banner { border-bottom: 0.5pt solid #ccc; padding-bottom: 10pt; margin-bottom: 18pt; }
@@ -76,22 +81,44 @@ EXTRA_CSS = """
 """
 
 
+def _inputs():
+    # The modules do the rendering but are imported, not opened; name them.
+    here = {os.path.relpath(__file__, ROOT),
+            os.path.relpath(mkhtml.__file__, ROOT)}
+    srcs = sorted(TRACE | here)
+    bad = [s for s in srcs
+           if s.startswith(("docs/", "out/")) or "__pycache__" in s]
+    if bad:
+        raise SystemExit(f"recorded input is generated output: {bad}")
+    return srcs
+
+
+def _pairs():
+    """Which source explains each file in docs/."""
+    srcs = _inputs()
+    pairs = {"docs/index.html": [s for s in srcs if s not in COPIES],
+             "docs/.nojekyll": ["dock/mksite.py"]}
+    for name in COPIES:
+        if os.path.exists(os.path.join(ROOT, name)):
+            pairs["docs/" + os.path.basename(name)] = [name]
+    return pairs
+
+
 def main():
-    quiet = "--inputs" in sys.argv
+    quiet = "--inputs" in sys.argv or "--pairs" in sys.argv
     builtins.open = _tracking_open
     try:
         with contextlib.redirect_stdout(io.StringIO()) if quiet else contextlib.nullcontext():
-            _build()
+            _build(dry=quiet)
     finally:
         builtins.open = _real_open
-    if quiet:
-        # The modules do the rendering but are imported, not opened; name them.
-        here = {os.path.relpath(__file__, ROOT),
-                os.path.relpath(mkhtml.__file__, ROOT)}
-        print("|".join(sorted(TRACE | here)))
+    if "--inputs" in sys.argv:
+        print("|".join(_inputs()))
+    elif "--pairs" in sys.argv:
+        print(json.dumps(_pairs()))
 
 
-def _build():
+def _build(dry=False):
     md_path = os.path.join(ROOT, "SUMMARY.md")
     with open(md_path, encoding="utf-8") as fh:
         md = fh.read()
@@ -181,12 +208,17 @@ def _build():
         items = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in entries)
         toc = f'<nav class="toc"><b>On this page</b><ul>{items}</ul></nav>'
 
-    os.makedirs(DOCS, exist_ok=True)
-    copies = ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
-              "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip")
-    for name in copies:
+    if not dry:
+        os.makedirs(DOCS, exist_ok=True)
+    for name in COPIES:
         src = os.path.join(ROOT, name)
-        if os.path.exists(src):
+        if not os.path.exists(src):
+            continue
+        if dry:
+            # Record the read without writing a copy.
+            with open(src, "rb"):
+                pass
+        else:
             shutil.copy2(src, os.path.join(DOCS, os.path.basename(name)))
 
     page = f"""<!DOCTYPE html>
@@ -233,6 +265,8 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
     out = os.path.join(DOCS, "index.html")
     if 'id="which-pdf"' not in page:
         raise SystemExit("the generated page lost the which-pdf section")
+    if dry:
+        return
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(page)
 
