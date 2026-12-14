@@ -11,6 +11,7 @@ Disease-code audit
 | code | n | lineage | primary disease | subtype |
 |---|---:|---|---|---|
 | CCOV | 9 | Ovary/Fallopian Tube | Ovarian Epithelial Tumor | Clear Cell Ovarian Cancer |
+| LUAD | 91 | Lung | Non-Small Cell Lung Cancer | Lung Adenocarcinoma |
 | PAAD | 64 | Pancreas | Pancreatic Adenocarcinoma | Pancreatic Adenocarcinoma |
 
 ## CORRECTIONS.md
