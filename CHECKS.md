@@ -58,6 +58,39 @@ so a broken checker cannot pass everything silently.
 | `site` job (`code/anchor_test.js`) | every same-page link, at 390 px, lands on its target with no horizontal overflow |
 | `code/checks_doc.py` | this guide still names every script the workflow runs |
 
+## The steps by name
+
+The `nulls` job does the analysis — the pancreatic (PAAD) and lung (LUAD) permutation
+nulls, the subtype and cut tests — then every document check. The `tex` job compiles
+the archive. The `site` job clicks anchors in a browser.
+
+`code/checks_doc.py` fails if this table stops naming a step the workflow runs, so a
+renamed step cannot leave the guide pointing at nothing.
+
+| job | step |
+|---|---|
+| nulls | Fetch the gene-effect matrix if not cached |
+| nulls | Dependency screen (PAAD) |
+| nulls | Permutation null, PAAD |
+| nulls | Permutation null, LUAD |
+| nulls | Subtype test |
+| nulls | Cut test and KEAP1 |
+| nulls | Pan-lineage check |
+| nulls | Check the published numbers |
+| nulls | Documents that repeat a number agree on it |
+| nulls | The arXiv package matches the manuscript |
+| nulls | The served source archive matches arxiv/ |
+| nulls | Every file reference resolves |
+| nulls | CHECKS.md still names every check |
+| nulls | arxiv/ is not stale against the manuscript |
+| nulls | Both builds contain every word of the manuscript |
+| nulls | The label checker itself still works |
+| nulls | Disease codes are named in every document |
+| nulls | docs/ is not stale against SUMMARY.md and the PDF |
+| tex | The compiled PDF has the expected shape |
+| site | Did the site change? |
+| site | Click every anchor |
+
 ## What none of these see
 
 - **Meaning.** `cross_doc.py` proves a number is near a plausible word, not that
