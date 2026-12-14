@@ -13,8 +13,9 @@ Run everything locally with:
     python3 code/zip_check.py && \
     python3 code/link_check.py && \
     python3 code/build_diff.py --exact && \
-    python3 code/site_guard.py --selftest && \
-    python3 dock/mksite.py && git diff --exit-code -- docs/
+    python3 code/stale_check.py && \
+    python3 code/stale_check.py --selftest && \
+    python3 code/site_guard.py --selftest
 
 ## The numbers
 
@@ -54,11 +55,13 @@ so a broken checker cannot pass everything silently.
 
 | check | protects |
 |---|---|
-| docs guard (`python3 dock/mksite.py` then `git diff docs/`) | the published page is regenerated from its sources, not hand-edited |
+| `code/stale_check.py` | the published page is exactly what the current sources build; rebuilds in a temp copy of the recorded inputs and compares byte for byte |
+| `code/stale_check.py --selftest` | the staleness check catches a page rebuilt from only some of its sources, which the pair guard passes |
 | `mksite.py` guard | a renamed `## Which PDF` heading fails the build instead of silently dropping the section |
 | `site` job (`code/anchor_test.js`) | every same-page link, at 390 px, lands on its target with no horizontal overflow |
 | `mksite.py --inputs` | the site job's trigger list: recorded while the page is built, without writing `docs/`, so a new source is covered without editing either list |
-| `code/site_guard.py` | every changed `docs/` file must be explained by its **own** source; a hand-edited page, a mismatched pair or an unknown output fails |
+| `code/site_guard.py` | every changed `docs/` file must be explained by its **own** source, and `index.html` **part by part**: editing the corrections block by hand fails even when `SUMMARY.md` changed in the same commit |
+| `code/site_guard.py --map` | prints the docs-to-source table into the run summary, read from the builder |
 | run-summary self-check | the summary must say `Site tested` or `Site NOT tested`; an empty summary fails the step |
 | `code/checks_doc.py` | this guide still names every script the workflow runs |
 
@@ -94,10 +97,11 @@ one line and cannot half-apply.
 | nulls | Both builds contain every word of the manuscript |
 | nulls | The label checker itself still works |
 | nulls | Disease codes are named in every document |
-| nulls | docs/ is not stale against SUMMARY.md and the PDF |
+| nulls | docs/ is not stale against its sources |
 | tex | The compiled PDF has the expected shape |
 | site | Did the site change? |
 | site | The page did not change alone |
+| site | Say which source makes each published file |
 | site | Click every anchor |
 
 ## What none of these see

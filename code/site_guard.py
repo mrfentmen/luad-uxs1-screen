@@ -1,20 +1,28 @@
 """Fail when a file in docs/ is not explained by its own source.
 
-The site is generated from SUMMARY.md, the PDFs and a few other files. If a docs/
-file changes without the file that produced it changing, either the page was
-hand-edited (it must not be), or an output was built from something the recorded
-map does not name. Both are worth stopping for.
+The site is generated from a handful of files. If a docs/ file changes without the
+file that produced it changing, either the page was hand-edited (it must not be),
+or an output was built from something the map does not name. Both are worth
+stopping for.
+
+index.html is checked part by part: every part carries a comment naming the file
+it is made from, so editing the corrections block by hand fails even when
+SUMMARY.md changed in the same commit.
 
     python3 code/site_guard.py <base-rev>     # CI
     python3 code/site_guard.py --selftest     # check the rule itself
+    python3 code/site_guard.py --map          # docs -> source table
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
+INDEX = "docs/index.html"
+MARK = re.compile(r"<!-- part: (\S+) from (\S+) -->")
 
 
 def page_pairs():
@@ -30,11 +38,48 @@ def changed(base):
     return [line for line in out.stdout.splitlines() if line]
 
 
+def parts(html):
+    """part name -> (source file, html slice), from the builder's comments."""
+    pieces = MARK.split(html)
+    found = {"head": ("dock/mksite.py", pieces[0])}
+    for i in range(1, len(pieces) - 2, 3):
+        found[pieces[i]] = (pieces[i + 1], pieces[i + 2])
+    return found
+
+
+def fragment_bad(old, new, names):
+    """Parts of the page that differ while their own source did not change."""
+    bad = []
+    for name in sorted(set(old) | set(new)):
+        src = (new.get(name) or old.get(name))[0]
+        if src in names or "dock/mksite.py" in names:
+            continue
+        if name in old and name in new and old[name][1] == new[name][1]:
+            continue
+        bad.append((f"{INDEX}#{name}", [src]))
+    return bad
+
+
+def index_bad(base, names):
+    """The page compared part by part against the same page at the base commit."""
+    path = os.path.join(ROOT, INDEX)
+    if not os.path.exists(path):
+        return [(INDEX, ["dock/mksite.py"])]
+    show = subprocess.run(["git", "show", f"{base}:{INDEX}"], cwd=ROOT,
+                          capture_output=True, text=True)
+    new = parts(open(path, encoding="utf-8").read())
+    if show.returncode:
+        # New page: there is no old part to compare, so ask for any source.
+        srcs = sorted({src for src, _ in new.values()})
+        return [] if any(src in names for src in srcs) else [(INDEX, srcs)]
+    return fragment_bad(parts(show.stdout), new, names)
+
+
 def unexplained(names, pairs):
     """Every changed docs/ file whose own source did not change."""
     bad = []
     for name in names:
-        if not name.startswith("docs/"):
+        if not name.startswith("docs/") or name == INDEX:
             continue
         want = pairs.get(name)
         if want is None or not any(src in names for src in want):
@@ -42,27 +87,58 @@ def unexplained(names, pairs):
     return bad
 
 
+def table(pairs):
+    rows = ["| published file | made from |", "| --- | --- |"]
+    for name in sorted(pairs):
+        want = pairs[name]
+        if isinstance(want, dict):
+            for part in sorted(want):
+                rows.append(f"| `{name}` &middot; {part} | `{want[part][0]}` |")
+        else:
+            rows.append(f"| `{name}` | `{', '.join(want)}` |")
+    return "\n".join(rows)
+
+
 def selftest():
-    pairs = {
-        "docs/index.html": ["SUMMARY.md", "dock/mksite.py"],
-        "docs/MANUSCRIPT.pdf": ["MANUSCRIPT.pdf"],
-        "docs/.nojekyll": ["dock/mksite.py"],
-    }
+    old = parts("<p>head</p>\n"
+                "<!-- part: body from SUMMARY.md --><p>one</p>\n"
+                "<!-- part: corrections from CORRECTIONS.md --><p>two</p>\n")
+    body = parts("<p>head</p>\n"
+                 "<!-- part: body from SUMMARY.md --><p>ONE</p>\n"
+                 "<!-- part: corrections from CORRECTIONS.md --><p>two</p>\n")
+    corr = parts("<p>head</p>\n"
+                 "<!-- part: body from SUMMARY.md --><p>one</p>\n"
+                 "<!-- part: corrections from CORRECTIONS.md --><p>TWO</p>\n")
     cases = [
-        (["docs/index.html"], 1),
-        (["docs/index.html", "SUMMARY.md"], 0),
+        (old, old, ["SUMMARY.md"], 0),
+        (old, body, ["SUMMARY.md"], 0),
+        (old, body, ["CORRECTIONS.md"], 1),   # the hole the flat rule had
+        (old, corr, ["CORRECTIONS.md"], 0),
+        (old, corr, ["SUMMARY.md"], 1),
+        (old, corr, ["dock/mksite.py"], 0),   # the builder explains every part
+    ]
+    for a, b, names, want in cases:
+        got = len(fragment_bad(a, b, names))
+        assert got == want, f"{names}: got {got} unexplained, want {want}"
+
+    pairs = {"docs/MANUSCRIPT.pdf": ["MANUSCRIPT.pdf"],
+             "docs/.nojekyll": ["dock/mksite.py"]}
+    flat = [
         (["docs/MANUSCRIPT.pdf", "MANUSCRIPT.pdf"], 0),
         (["docs/MANUSCRIPT.pdf", "SUMMARY.md"], 1),   # wrong pair
         (["docs/extra.txt", "SUMMARY.md"], 1),        # unknown output
         (["code/checks_doc.py"], 0),
     ]
-    for names, want in cases:
+    for names, want in flat:
         got = len(unexplained(names, pairs))
         assert got == want, f"{names}: got {got} unexplained, want {want}"
-    print(f"selftest ok ({len(cases)} cases)")
+    print(f"selftest ok ({len(cases) + len(flat)} cases)")
 
 
 def main():
+    if "--map" in sys.argv:
+        print(table(page_pairs()))
+        return
     if "--selftest" in sys.argv:
         selftest()
         return
@@ -74,12 +150,15 @@ def main():
     if not any(name.startswith("docs/") for name in names):
         print("docs/ unchanged")
         return
-    bad = unexplained(names, page_pairs())
+    pairs = page_pairs()
+    bad = unexplained(names, pairs)
+    if INDEX in names:
+        bad += index_bad(base, names)
     if not bad:
         print("every docs/ change is explained by its own source")
         return
     for name, want in bad:
-        print(f"::error::{name} changed, but none of its sources did:"
+        print(f"::error::{name} changed, but none of its sources changed:"
               f" {', '.join(want) if want else 'this output has no source'}")
     print("Do not hand-edit docs/: change the source and rerun dock/mksite.py.")
     sys.exit(1)

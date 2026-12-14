@@ -49,6 +49,17 @@ _real_open = builtins.open
 COPIES = ("MANUSCRIPT.pdf", "AUDIT-2P.pdf", "SCREEN-FAILED.pdf",
           "email-nidetzky.txt", "arxiv/luad-uxs1-screen-source.zip")
 
+# Each part of the page names the file it is made from in a comment, so the docs
+# guard can ask for that one file when the part changes, not for any source.
+PAGE_SOURCES = (
+    ("toc", "SUMMARY.md"),
+    ("which-pdf", "README.md"),
+    ("body", "SUMMARY.md"),
+    ("corrections", "CORRECTIONS.md"),
+    ("retrospective", "RETROSPECTIVE.md"),
+    ("footer", "CORRECTIONS.md"),
+)
+
 EXTRA_CSS = """
 .banner { border-bottom: 0.5pt solid #ccc; padding-bottom: 10pt; margin-bottom: 18pt; }
 .banner .kicker { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8.5pt;
@@ -94,13 +105,15 @@ def _inputs():
 
 
 def _pairs():
-    """Which source explains each file in docs/."""
-    srcs = _inputs()
-    pairs = {"docs/index.html": [s for s in srcs if s not in COPIES],
-             "docs/.nojekyll": ["dock/mksite.py"]}
-    for name in COPIES:
-        if os.path.exists(os.path.join(ROOT, name)):
-            pairs["docs/" + os.path.basename(name)] = [name]
+    """Which source makes each file in docs/, part by part for the page."""
+    _inputs()  # raises if a generated path was recorded as a source
+    pairs = {f"docs/{os.path.basename(name)}": [name] for name in COPIES
+             if os.path.exists(os.path.join(ROOT, name))}
+    pairs["docs/index.html"] = {
+        "head": ["dock/mksite.py"],
+        **{part: [src] for part, src in PAGE_SOURCES},
+    }
+    pairs["docs/.nojekyll"] = ["dock/mksite.py"]
     return pairs
 
 
@@ -221,7 +234,7 @@ def _build(dry=False):
         else:
             shutil.copy2(src, os.path.join(DOCS, os.path.basename(name)))
 
-    page = f"""<!DOCTYPE html>
+    head = f"""<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -249,12 +262,8 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
     <a href="#corrections">Corrections</a>
   </div>
 </div>
-{toc}
-{which}
-{body}
-{corr}
-{retro}
-<div class="footer">
+"""
+    footer = f"""<div class="footer">
   <div class="stamp">Last change: {last or "see corrections"} &middot;
     every error found after publication is listed above, not removed.</div>
   The full manuscript, the docking log and every retraction are in the
@@ -262,6 +271,11 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
 </div>
 </body></html>
 """
+    sections = {"toc": toc, "which-pdf": which, "body": body,
+                "corrections": corr, "retrospective": retro, "footer": footer}
+    page = head + "".join(
+        f"<!-- part: {part} from {src} -->\n{sections[part]}\n"
+        for part, src in PAGE_SOURCES)
     out = os.path.join(DOCS, "index.html")
     if 'id="which-pdf"' not in page:
         raise SystemExit("the generated page lost the which-pdf section")

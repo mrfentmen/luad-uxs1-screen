@@ -84,10 +84,13 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
     <a href="#corrections">Corrections</a>
   </div>
 </div>
+<!-- part: toc from SUMMARY.md -->
 <nav class="toc"><b>On this page</b><ul><li><a href="#which-pdf">Which PDF</a></li><li><a href="#what-this-is">What this is</a></li><li><a href="#what-held-up">What held up</a></li><li><a href="#what-did-not-hold-up">What did not hold up</a></li><li><a href="#what-went-wrong-on-the-way-and-why-it-matters">What went wrong on the way, and why it matters</a></li><li><a href="#what-would-settle-the-rest">What would settle the rest</a></li><li><a href="#the-honest-one-liner">The honest one-liner</a></li><li><a href="#corrections">Corrections</a></li><li><a href="#retrospective">Retrospective</a></li></ul></nav>
+<!-- part: which-pdf from README.md -->
 <section id="which-pdf"><p>Three PDFs, three jobs. Read them in this order:</p>
 <table><thead><tr><th>file</th><th>pages</th><th>what it is for</th></tr></thead><tbody><tr><td><code>SCREEN-FAILED.pdf</code></td><td>1</td><td>the failure story in plain words, no jargon</td></tr><tr><td><code>AUDIT-2P.pdf</code></td><td>2</td><td>only the inhibitor claim, written for the lab being asked to test it</td></tr><tr><td><code>MANUSCRIPT.pdf</code></td><td>13</td><td>everything: docking, dependency data, survival, methods, corrections</td></tr></tbody></table>
 <p>The LaTeX build in <code>arxiv/</code> (<code>luad-uxs1-screen.pdf</code>) is the same text typeset differently, also 13 pages. Use it for the submission, not for reading.</p></section>
+<!-- part: body from SUMMARY.md -->
 
 <p><em>A plain-language summary. The full work is in <code>MANUSCRIPT.pdf</code>.</em></p>
 <h2 id="what-this-is">What this is</h2>
@@ -106,6 +109,7 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
 <ul><li><strong>One plate, one enzyme.</strong> A lab with the enzyme and the compound can answer the inhibitor question in a week. We costed it: see <code>ASSAY-BRIEF.md</code>.</li><li><strong>A proper free-energy calculation</strong>, roughly $400–$1,700. Needs a Linux GPU machine, which this laptop is not. See <code>FEP-PLAN.md</code>.</li></ul>
 <h2 id="the-honest-one-liner">The honest one-liner</h2>
 <p>The target is real in a subset of patients. The drug is unproven. And the search that was supposed to find a drug could not have found one — we know that now because we checked it against its own controls instead of trusting the top of the list.</p>
+<!-- part: corrections from CORRECTIONS.md -->
 <section id="corrections">
 <p>Last change: 2026-12-13</p>
 <p>Every error found after a document was written, what it was, and what it says now. Newest first. Nothing here was found by a reviewer; each one was found by checking a claim against the file it came from, which is the only reason a list this long exists.</p>
@@ -130,6 +134,7 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
 <p>Not by a test suite. By:</p>
 <ol><li><code>code/ci_assert.py</code> — 17 published numbers asserted on every push.</li><li>A consistency grep for claims that had moved (page counts, "not done here", "24Q4, not 26Q3", disease names).</li><li>Reading the output of every script before quoting it in a document.</li></ol>
 <p>The third one is the only reason the CCOV error was caught. No automated check would have flagged it, because the number was right and the label was wrong.</p></section>
+<!-- part: retrospective from RETROSPECTIVE.md -->
 <section id="retrospective">
 <p>What this project got right, what it got wrong, and the rules I would keep.</p>
 <p>Written after the fact, from <code>RESULTS.md</code> and <code>CORRECTIONS.md</code>, not from memory.</p>
@@ -155,6 +160,7 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
 <ul><li>Whether plantainoside D inhibits UXS1 at all. One plate would settle it; the protocol is in <code>ASSAY-BRIEF.md</code> and no lab has run it.</li><li>Whether UXS1 knockdown kills UGDH-high LUAD cells. That is the paper's own experiment; ATCC would not sell the lines to an individual.</li><li>Whether the cholangiocarcinoma signal is real. It replicates across releases but not across cohorts, and no second cohort with expression exists publicly.</li><li>Whether any of the docked drugs bind. That needs absolute free energies on a Linux GPU, priced in <code>FEP-PLAN.md</code>.</li></ul>
 <h2>The one-line version</h2>
 <p>The project's most useful output is not the target. It is the demonstration that five ordinary mistakes each produced a table that looked like progress, and that the controls — not the candidates — are what told them apart.</p></section>
+<!-- part: footer from CORRECTIONS.md -->
 <div class="footer">
   <div class="stamp">Last change: 2026-12-13 &middot;
     every error found after publication is listed above, not removed.</div>
@@ -162,3 +168,4 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
   repository. Derived public data keeps its sources&rsquo; terms; see LICENSE.
 </div>
 </body></html>
+

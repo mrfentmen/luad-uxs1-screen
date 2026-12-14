@@ -141,17 +141,13 @@ jobs:
       - name: Disease codes are named in every document
         run: python code/label_audit.py --strict
 
-      # docs/ is generated: index.html from SUMMARY.md, the PDF copied in. Nothing
-      # stops someone editing the summary and pushing without rebuilding, which
-      # leaves the public page saying something the repository no longer says.
-      # Regenerating and diffing catches that, and catches a stale PDF copy too.
-      - name: docs/ is not stale against SUMMARY.md and the PDF
-        run: |
-          python dock/mksite.py
-          if ! git diff --exit-code --stat -- "${{ env.DOCS_DIR }}/"; then
-            echo "::error::docs/ is stale. Run 'python3 dock/mksite.py' and commit the result."
-            exit 1
-          fi
+      # docs/ is generated: index.html from SUMMARY.md and a few others, the PDFs
+      # copied in. Nothing stops someone editing a source and pushing without
+      # rebuilding, which leaves the public page saying something the repository
+      # no longer says. This rebuilds in a copy and compares, so it catches a page
+      # built from only some of its sources, not just an untouched one.
+      - name: docs/ is not stale against its sources
+        run: python3 code/stale_check.py
 
       - name: Keep the outputs
         if: always()
@@ -253,6 +249,13 @@ jobs:
       # not name. Both would let green CI publish a page nobody built.
       - name: The page did not change alone
         run: python3 code/site_guard.py "${{ github.event.before }}"
+
+      # The map is read from the builder, so the summary cannot claim a source the
+      # build does not use.
+      - name: Say which source makes each published file
+        run: |
+          echo "### Published files and their sources" >> "$GITHUB_STEP_SUMMARY"
+          python3 code/site_guard.py --map >> "$GITHUB_STEP_SUMMARY"
 
       - name: Say whether the page was tested
         run: |
