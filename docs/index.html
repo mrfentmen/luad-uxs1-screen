@@ -49,9 +49,10 @@ hr { border: 0; border-top: 0.5pt solid #ccc; margin: 14pt 0; }
           font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8pt;
           color: #777; }
 .footer .stamp { margin-bottom: 5pt; color: #444; }
-#corrections, #retrospective { margin-top: 30pt; padding-top: 12pt;
-  border-top: 0.5pt solid #ccc; }
-#corrections h2, #retrospective h2 { font-size: 13pt; }
+#corrections, #retrospective, #which-pdf { margin-top: 26pt;
+  padding-top: 12pt; border-top: 0.5pt solid #ccc; }
+#corrections h2, #retrospective h2, #which-pdf h2 { font-size: 13pt; }
+#which-pdf table { font-size: 8.6pt; }
 @media (max-width: 620px) {
   body { font-size: 10.5pt; }
   .banner h1 { font-size: 15pt; }
@@ -71,10 +72,14 @@ body { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
     <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
     <a href="SCREEN-FAILED.pdf">Why the screen failed</a>
     <a href="luad-uxs1-screen-source.zip">arXiv source</a>
+    <a href="#which-pdf">Which PDF</a>
     <a href="#retrospective">Retrospective</a>
     <a href="#corrections">Corrections</a>
   </div>
 </div>
+<section id="which-pdf"><p>Three PDFs, three jobs. Read them in this order:</p>
+<table><thead><tr><th>file</th><th>pages</th><th>what it is for</th></tr></thead><tbody><tr><td><code>SCREEN-FAILED.pdf</code></td><td>1</td><td>the failure story in plain words, no jargon</td></tr><tr><td><code>AUDIT-2P.pdf</code></td><td>2</td><td>only the inhibitor claim, written for the lab being asked to test it</td></tr><tr><td><code>MANUSCRIPT.pdf</code></td><td>13</td><td>everything: docking, dependency data, survival, methods, corrections</td></tr></tbody></table>
+<p>The LaTeX build in <code>arxiv/</code> (<code>luad-uxs1-screen.pdf</code>) is the same text typeset differently, also 13 pages. Use it for the submission, not for reading.</p></section>
 
 <p><em>A plain-language summary. The full work is in <code>MANUSCRIPT.pdf</code>.</em></p>
 <h2>What this is</h2>

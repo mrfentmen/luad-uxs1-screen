@@ -156,13 +156,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the LaTeX engine
+      # Cached on the version, so a run does not depend on the release asset being
+      # reachable. The first run pays the download; later runs read it from cache.
+      - name: Cache the LaTeX engine
+        uses: actions/cache@v4
+        with:
+          path: tools/tectonic
+          key: tectonic-0.15-x86_64-linux-musl
+
+      - name: Install the LaTeX engine if not cached
         run: |
           mkdir -p tools
-          curl -fL --retry 3 --retry-delay 5 \
-            -o /tmp/tectonic.tar.gz \
-            https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.15.0/tectonic-0.15.0-x86_64-unknown-linux-musl.tar.gz
-          tar -xzf /tmp/tectonic.tar.gz -C tools
+          if [ ! -x tools/tectonic ]; then
+            curl -fL --retry 3 --retry-delay 5 \
+              -o /tmp/tectonic.tar.gz \
+              https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.15.0/tectonic-0.15.0-x86_64-unknown-linux-musl.tar.gz
+            tar -xzf /tmp/tectonic.tar.gz -C tools
+          fi
           chmod +x tools/tectonic
           tools/tectonic --version
 

@@ -35,9 +35,10 @@ EXTRA_CSS = """
           font-family: ui-sans-serif, system-ui, sans-serif; font-size: 8pt;
           color: #777; }
 .footer .stamp { margin-bottom: 5pt; color: #444; }
-#corrections, #retrospective { margin-top: 30pt; padding-top: 12pt;
-  border-top: 0.5pt solid #ccc; }
-#corrections h2, #retrospective h2 { font-size: 13pt; }
+#corrections, #retrospective, #which-pdf { margin-top: 26pt;
+  padding-top: 12pt; border-top: 0.5pt solid #ccc; }
+#corrections h2, #retrospective h2, #which-pdf h2 { font-size: 13pt; }
+#which-pdf table { font-size: 8.6pt; }
 @media (max-width: 620px) {
   body { font-size: 10.5pt; }
   .banner h1 { font-size: 15pt; }
@@ -69,6 +70,19 @@ def main():
         if cbody.startswith("<h1>"):
             cbody = cbody[cbody.index("</h1>") + 5:]
         corr = f'<section id="corrections">{cbody}</section>'
+
+    # The reading order lives in README.md, which is the single source. Pull the
+    # section out rather than keeping a second copy that can drift.
+    which = ""
+    readme_path = os.path.join(ROOT, "README.md")
+    if os.path.exists(readme_path):
+        with open(readme_path, encoding="utf-8") as fh:
+            readme = fh.read()
+        m = re.search(r"^## Which PDF\s*\n(.*?)(?=^## |\Z)", readme,
+                      re.M | re.S)
+        if m:
+            which = (f'<section id="which-pdf">{render(m.group(1))}'
+                     f"</section>")
 
     retro = ""
     retro_path = os.path.join(ROOT, "RETROSPECTIVE.md")
@@ -109,10 +123,12 @@ body {{ max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }}
     <a href="https://github.com/mrfentmen/luad-uxs1-screen/blob/main/RESULTS.md">Results log</a>
     <a href="SCREEN-FAILED.pdf">Why the screen failed</a>
     <a href="luad-uxs1-screen-source.zip">arXiv source</a>
+    <a href="#which-pdf">Which PDF</a>
     <a href="#retrospective">Retrospective</a>
     <a href="#corrections">Corrections</a>
   </div>
 </div>
+{which}
 {body}
 {corr}
 {retro}
