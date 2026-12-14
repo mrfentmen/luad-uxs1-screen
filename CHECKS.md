@@ -51,7 +51,7 @@ so a broken checker cannot pass everything silently.
 | `arxiv/` staleness step | regenerating the `.tex` from `MANUSCRIPT.md` **and the zip** with `dock/mkzip.py` changes nothing, so both are reproducible |
 | `dock/mkzip.py` | the deterministic archive: sorted members, fixed timestamps, same files in gives the same bytes out |
 | `code/zip_check.py` | the served archive matches `arxiv/` byte for byte |
-| `tex` job | the archive compiles from an empty directory and the PDF has 13 pages, 8 sections, 6 captions, no `??` |
+| `tex` job | the archive compiles from an empty directory and the PDF has 13 pages, 8 sections, 6 captions, no `??`; `code/check_compiled.py` then compares the rebuild's text with the committed PDF page for page |
 
 ## The site
 
@@ -62,7 +62,7 @@ so a broken checker cannot pass everything silently.
 | `mksite.py` guard | a renamed `## Which PDF` heading fails the build instead of silently dropping the section |
 | `site` job (`code/anchor_test.js`) | every same-page link, at 390 px, lands on its target with no horizontal overflow |
 | `mksite.py --inputs` | the site job's trigger list: recorded while the page is built, without writing `docs/`, so a new source is covered without editing either list |
-| `code/site_guard.py` | every changed `docs/` file must be explained by its **own** source, and `index.html` **part by part**: editing the corrections block by hand fails even when `SUMMARY.md` changed in the same commit |
+| `code/site_guard.py` | every changed `docs/` file must be explained by its **own** source, and `index.html` **part by part**: editing the corrections block by hand fails even when `SUMMARY.md` changed in the same commit. The part markers must also be complete, unique and in the builder's order |
 | `code/site_guard.py --map` | prints the docs-to-source table into the run summary, read from the builder |
 | `code/site_trigger.py` | the site job skips the browser unless a page source, `docs/`, the anchor test or the workflow changed; its selftest proves an analysis-only push skips, and an unreadable base runs the test rather than skipping it |
 | run-summary self-check | the summary must say `Site tested` or `Site NOT tested`; an empty summary fails the step |

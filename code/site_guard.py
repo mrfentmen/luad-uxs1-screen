@@ -7,7 +7,8 @@ stopping for.
 
 index.html is checked part by part: every part carries a comment naming the file
 it is made from, so editing the corrections block by hand fails even when
-SUMMARY.md changed in the same commit.
+SUMMARY.md changed in the same commit. The markers must also appear once each and
+in the builder's order: a dropped, repeated or reordered section fails.
 
     python3 code/site_guard.py <base-rev>     # CI
     python3 code/site_guard.py --selftest     # check the rule itself
@@ -82,6 +83,30 @@ def missing_sources(html, base=ROOT):
                    if not os.path.exists(os.path.join(base, src))})
 
 
+def markers(html):
+    """The part markers in page order, as (part, source)."""
+    return [(m.group(1), m.group(2)) for m in MARK.finditer(html)]
+
+
+def marker_problems(html, expected):
+    """Markers that are missing, repeated, unknown or out of the build's order."""
+    names = [name for name, _ in markers(html)]
+    bad = []
+    for name in expected:
+        if name not in names:
+            bad.append(f"missing part: {name}")
+    for name in sorted(set(names)):
+        if names.count(name) > 1:
+            bad.append(f"duplicate part: {name}")
+        if name not in expected:
+            bad.append(f"unknown part: {name}")
+    order = [name for name in names if name in expected]
+    want = [name for name in expected if name in names]
+    if len(order) == len(set(order)) and order != want:
+        bad.append(f"parts out of order: {order} instead of {want}")
+    return bad
+
+
 def unexplained(names, pairs):
     """Every changed docs/ file whose own source did not change."""
     bad = []
@@ -145,7 +170,29 @@ def selftest():
     with tempfile.TemporaryDirectory() as tmp:
         open(os.path.join(tmp, "SUMMARY.md"), "w").close()
         assert missing_sources(sample, tmp) == ["CORRECTIONS.md", "dock/mksite.py"]
-    print(f"selftest ok ({len(cases) + len(flat) + 1} cases)")
+
+    # The markers must be complete, unique and in the builder's order.
+    expected = ["body", "corrections"]
+    dropped = sample.replace(
+        "<!-- part: corrections from CORRECTIONS.md --><p>two</p>\n", "")
+    swapped = ("<p>head</p>\n"
+               "<!-- part: corrections from CORRECTIONS.md --><p>two</p>\n"
+               "<!-- part: body from SUMMARY.md --><p>one</p>\n")
+    repeated = sample + "<!-- part: body from SUMMARY.md --><p>x</p>\n"
+    unknown = sample + "<!-- part: extra from SUMMARY.md --><p>x</p>\n"
+    marks = [
+        (sample, expected, 0),
+        (sample, ["body"], 1),            # corrections missing from the build
+        (dropped, expected, 1),           # dropped by hand
+        (swapped, expected, 1),           # order the builder never writes
+        (repeated, expected, 1),          # a part printed twice
+        (unknown, expected, 1),           # a part the builder does not make
+        (unknown, expected + ["extra"], 0),
+    ]
+    for html, want_parts, want in marks:
+        got = len(marker_problems(html, want_parts))
+        assert got == want, f"{want_parts}: got {got} problems, want {want}"
+    print(f"selftest ok ({len(cases) + len(flat) + 1 + len(marks)} cases)")
 
 
 def main():
@@ -155,13 +202,25 @@ def main():
     if "--selftest" in sys.argv:
         selftest()
         return
+    pairs = page_pairs()
     index = os.path.join(ROOT, INDEX)
     if os.path.exists(index):
         with open(index, encoding="utf-8") as fh:
-            missing = missing_sources(fh.read())
+            html = fh.read()
+        missing = missing_sources(html)
         if missing:
             print(f"::error::{INDEX} names sources that do not exist:"
                   f" {', '.join(missing)}")
+            sys.exit(1)
+        # The page head is written before the first marker, so no marker names
+        # it; every other part must carry exactly one.
+        expected = [part for part in pairs[INDEX] if part != "head"]
+        bad_marks = marker_problems(html, expected)
+        if bad_marks:
+            print(f"::error::{INDEX} part markers do not match the build:")
+            for problem in bad_marks:
+                print(f"  - {problem}")
+            print("Run 'python3 dock/mksite.py' and commit the result.")
             sys.exit(1)
     base = sys.argv[1] if len(sys.argv) > 1 else ""
     if not base or set(base) == {"0"}:
@@ -171,7 +230,6 @@ def main():
     if not any(name.startswith("docs/") for name in names):
         print("docs/ unchanged")
         return
-    pairs = page_pairs()
     bad = unexplained(names, pairs)
     if INDEX in names:
         bad += index_bad(base, names)
