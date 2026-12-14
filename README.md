@@ -57,6 +57,19 @@ in UGDH-high LUAD.
 | `AUTHORS.md` | the one place author details are filled in, deliberately blank |
 | `arxiv/` | LaTeX source, compiled PDF, abstract, metadata, submission notes |
 
+## Which PDF
+
+Three PDFs, three jobs. Read them in this order:
+
+| file | pages | what it is for |
+|---|---:|---|
+| `SCREEN-FAILED.pdf` | 1 | the failure story in plain words, no jargon |
+| `AUDIT-2P.pdf` | 2 | only the inhibitor claim, written for the lab being asked to test it |
+| `MANUSCRIPT.pdf` | 13 | everything: docking, dependency data, survival, methods, corrections |
+
+The LaTeX build in `arxiv/` (`luad-uxs1-screen.pdf`) is the same text typeset
+differently, also 13 pages. Use it for the submission, not for reading.
+
 ## Reproducing
 
 Python 3 with numpy, scipy, pandas, matplotlib, RDKit, Meeko, OpenMM (amber14SB,
