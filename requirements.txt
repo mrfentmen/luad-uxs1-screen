@@ -3,10 +3,10 @@ numpy>=1.24
 pandas>=2.0
 scipy>=1.10
 pymupdf>=1.23          # page counts and PDF proofing in the CI checks
+pillow>=10.0           # figure hashing in the build comparison
 
 # Not installed by CI, needed for the rest of the repository:
 #   rdkit, meeko            ligand preparation and structural alerts
 #   openmm                  MM/GBSA (amber14SB, OBC2, OpenFF 2.1.0)
 #   matplotlib              figures (dock/mkfig.py)
-#   pillow                  DOCX image sizing (dock/mkdocx.py)
 #   vina                    docking, external binary
