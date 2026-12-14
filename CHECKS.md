@@ -69,6 +69,9 @@ the archive. The `site` job clicks anchors in a browser.
 `code/checks_doc.py` fails if this table stops naming a step the workflow runs, so a
 renamed step cannot leave the guide pointing at nothing.
 
+Versions and upstream file ids live in the workflow's `env:` block. The cache keys
+and download URLs read those values, so a bump is one line and cannot half-apply.
+
 | job | step |
 |---|---|
 | nulls | Fetch the gene-effect matrix if not cached |
