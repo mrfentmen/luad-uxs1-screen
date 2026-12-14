@@ -189,3 +189,31 @@ jobs:
         run: |
           python -m pip install --quiet pymupdf
           python code/check_compiled.py /tmp/arxz/luad-uxs1-screen.pdf
+
+  # Anchors are ids in HTML; only a browser proves that clicking one moves the
+  # page. This serves docs/ and clicks every same-page link at 390px.
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Serve the generated site
+        run: |
+          python3 -m http.server 8000 --directory docs &
+          sleep 2
+          curl -fsS -o /dev/null http://127.0.0.1:8000/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright Chromium
+        run: |
+          npm init -y >/dev/null
+          npm install --silent playwright@1.49.0
+          npx playwright install --with-deps chromium
+
+      - name: Click every anchor
+        run: node code/anchor_test.js http://127.0.0.1:8000/

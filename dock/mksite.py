@@ -122,11 +122,22 @@ def main():
     # The contents lists the page in reading order: the reading-order block, the
     # summary's own headings, then the two appended sections.
     entries = [("which-pdf", "Which PDF")]
-    entries += [(i, re.sub(r"<[^>]+>", "", t).strip()) for i, t in heads]
+    for i, t in heads:
+        label = re.sub(r"<[^>]+>", "", t).strip()
+        if len(label) > 58:
+            label = label[:57].rsplit(" ", 1)[0] + "\u2026"
+        entries.append((i, label))
     if corr:
         entries.append(("corrections", "Corrections"))
     if retro:
         entries.append(("retrospective", "Retrospective"))
+    dedup, seen_ids = [], set()
+    for i, t in entries:
+        if i in seen_ids:
+            continue
+        seen_ids.add(i)
+        dedup.append((i, t))
+    entries = dedup
     toc = ""
     if len(entries) >= 2:
         items = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in entries)

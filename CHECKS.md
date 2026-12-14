@@ -1,0 +1,80 @@
+# What the checks protect
+
+Every claim in this repository is re-derived or re-read by something on every
+push. This page says what each check is for, how to run it, and what it cannot see.
+
+Run everything locally with:
+
+    python3 code/ci_assert.py && \
+    python3 code/label_audit.py --selftest && \
+    python3 code/label_audit.py --strict && \
+    python3 code/cross_doc.py && \
+    python3 code/arxiv_audit.py && \
+    python3 code/zip_check.py && \
+    python3 code/link_check.py && \
+    python3 code/build_diff.py --exact && \
+    python3 dock/mksite.py && git diff --exit-code -- docs/
+
+## The numbers
+
+| check | protects | run |
+|---|---|---|
+| `code/ci_assert.py` | 17 published numbers, recomputed from the DepMap files | `python3 code/ci_assert.py` |
+| `code/paad_null.py`, `code/luad_null.py` | the permutation nulls behind the p-values | direct |
+| `code/subtype_test.py`, `code/cut_test.py`, `code/pan_lineage.py` | subtype ranking, cut robustness, pan-cancer correction | direct |
+
+These are the only checks that would notice the data or an analysis changing. They
+download or cache two DepMap matrices (428 MB and 148 MB); the workflow caches both
+on the figshare file id.
+
+## The prose
+
+| check | protects | failure it catches |
+|---|---|---|
+| `code/label_audit.py --strict` | every OncoTree code is named in the document that uses it, and no code is followed by another code's disease word | an ovarian cohort labelled colorectal |
+| `code/cross_doc.py` | numbers repeated across documents agree **and sit near the claim they belong to**; the README's page count matches the PDF | a table updated in one file only |
+| `code/link_check.py` | every Markdown link and backticked path resolves; bare names must exist or be produced by a script | a renamed script, a stale filename |
+| `code/build_diff.py --exact` | both PDF builds contain every word, every figure, and page counts within 3 | a dropped paragraph in the LaTeX build |
+
+`label_audit.py --selftest` runs first: five cases, including one that must fail,
+so a broken checker cannot pass everything silently.
+
+## The submissions
+
+| check | protects |
+|---|---|
+| `code/arxiv_audit.py` | abstract numbers appear in the manuscript; metadata title matches; no invented author email; page count claim; `.tex` carries the title; `.tex` and `AUTHORS.md` agree |
+| `arxiv/` staleness step | regenerating the `.tex` from `MANUSCRIPT.md` changes nothing |
+| `code/zip_check.py` | the served archive matches `arxiv/` byte for byte |
+| `tex` job | the archive compiles from an empty directory and the PDF has 13 pages, 8 sections, 6 captions, no `??` |
+
+## The site
+
+| check | protects |
+|---|---|
+| docs guard (`python3 dock/mksite.py` then `git diff docs/`) | the published page is regenerated from its sources, not hand-edited |
+| `mksite.py` guard | a renamed `## Which PDF` heading fails the build instead of silently dropping the section |
+| `site` job (`code/anchor_test.js`) | every same-page link, at 390 px, lands on its target with no horizontal overflow |
+
+## What none of these see
+
+- **Meaning.** `cross_doc.py` proves a number is near a plausible word, not that
+  the sentence is true. The CCOV error was a right number with a wrong label, and
+  only reading it caught it.
+- **Figure similarity.** Hashes are 16x16 luminance thumbnails; two charts that
+  look alike could be swapped under a distance of 30/256.
+- **Comments.** `link_check.py` ignores filenames mentioned only in comments, by
+  design; it also ignores bare data files that no script mentions.
+- **Formatting.** `check_compiled.py` counts pages and captions. An ugly page break
+  passes.
+- **The author.** Blank by design. `upload.sh` refuses until a human fills
+  `AUTHORS.md`; nothing can invent it.
+
+## When a check fails
+
+1. Read the message; each one names the document and the token.
+2. Fix the document, not the check. If the check is wrong, fix the check and say
+   why in the commit.
+3. Rebuild what depends on it: `python3 dock/mksite.py` for the site,
+   `python3 dock/mktex.py && tools/tectonic -X compile arxiv/luad-uxs1-screen.tex`
+   then `python3 dock/mkzip.py` for the package.
